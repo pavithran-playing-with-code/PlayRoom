@@ -3,7 +3,7 @@
 // Copy Cat: every pattern has the squares and colours its level says, and a
 // bot that taps each square the right number of times copies it.
 // Sum Pop: a bot that always pops the tiles the target was made of never gets stuck.
-import { makePattern, blank, tapCell, wrong, rulesFor as patRules, levelOf } from "../src/components/games/patternBoard.js";
+import { makePattern, blank, paintCell, wrong, rulesFor as patRules, levelOf } from "../src/components/games/patternBoard.js";
 import { newGrid, pickTarget, refill, sumOf, rulesFor, POPS_PER_LEVEL } from "../src/components/games/sumBoard.js";
 
 let bad = 0;
@@ -16,8 +16,11 @@ for (let seed = 1; seed <= 40; seed++) for (let round = 0; round < 40; round++) 
   if (P.cells.some((v) => v < 0 || v > R.colours)) fail(`colour out of range ${seed}/${round}`);
   let mine = blank(P.n);
   if (wrong(P.cells, mine) !== R.fill) fail(`an empty grid should be ${R.fill} wrong (${seed}/${round})`);
-  P.cells.forEach((v, k) => { for (let t = 0; t < v; t++) mine = tapCell(mine, k, P.colours); });
-  if (wrong(P.cells, mine) !== 0) fail(`tapping it out doesn't copy it (${seed}/${round})`);
+  P.cells.forEach((v, k) => { if (v) mine = paintCell(mine, k, v); });
+  if (wrong(P.cells, mine) !== 0) fail(`painting it doesn't copy it (${seed}/${round})`);
+  // a slip is one tap to put right: the same colour again empties it, another colour replaces it
+  const k0 = P.cells.findIndex((v) => v === 0);
+  if (k0 >= 0 && wrong(P.cells, paintCell(paintCell(mine, k0, 1), k0, 1)) !== 0) fail(`a second tap should empty the square (${seed}/${round})`);
 }
 
 for (let seed = 1; seed <= 40; seed++) {

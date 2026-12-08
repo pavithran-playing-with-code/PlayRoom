@@ -243,6 +243,7 @@ const GAME_SEED = [
   { slug: "dino",      name: "Dino Dash",         description: "Jump the cacti, duck the birds, run as far as you can.",          min: 1, max: 8, icon: "🦖", active: 1 },
   { slug: "numbers",   name: "Number Rush",       description: "Tap the numbers in order, one grid after another.",               min: 1, max: 8, icon: "🔢", active: 1 },
   { slug: "colors",    name: "Color Dash",        description: "Tap the swatch that matches the named colour, fast.",             min: 1, max: 8, icon: "🎨", active: 1 },
+  { slug: "copycat",   name: "Copy Cat",          description: "A pattern of coloured squares is shown: tap your grid until yours looks the same.", min: 1, max: 8, icon: "🐱", active: 1 },
   { slug: "pipes",     name: "Pipes",             description: "Turn the pipes until every one joins up to the source.",          min: 1, max: 8, icon: "🚰", active: 1 },
   { slug: "flappy",    name: "Flappy Dash",       description: "Tap to flap and squeeze through the pipes.",                       min: 1, max: 8, icon: "🐤", active: 1 },
   { slug: "slide",     name: "Slide Puzzle",      description: "Slide the tiles until 1-8 are back in order.",                     min: 1, max: 8, icon: "🔀", active: 1 },
@@ -261,7 +262,6 @@ const GAME_SEED = [
   { slug: "emberfall", name: "Emberfall",         description: "A 3D island adventure, alone or with a friend: beat three guardians for their Ember Shards, then the Cinder Colossus.", min: 1, max: 2, icon: "🔥", active: 1 },
   { slug: "hollow",    name: "Hollow Hours",      description: "Two small children in a house built for giants, alone or together: past the Keeper and the Cuckoo, up the Bell Tower by midnight.", min: 1, max: 2, icon: "🕰️", active: 1 },
   { slug: "sneak",     name: "Shadow Sneak",      description: "A lighthouse sweeps its beam over the dark and walls cast real shadows: sneak from shadow to shadow and switch it off.", min: 1, max: 8, icon: "🔦", active: 1 },
-  { slug: "copycat",   name: "Copy Cat",          description: "A pattern of coloured squares is shown: tap your grid until yours looks the same.", min: 1, max: 8, icon: "🐱", active: 1 },
   { slug: "movie",     name: "Movie Night",       description: "Not a game: a room to watch a movie together, from someone's phone, with everyone's voices.", min: 2, max: 4, icon: "🎬", active: 1 },
 ];
 

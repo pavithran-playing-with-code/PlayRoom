@@ -1,8 +1,9 @@
 // src/components/games/CopyCat.jsx
 // Copy Cat: a small pattern of coloured squares at the top, your own empty
-// grid under it. Tap your squares until yours looks the same — a tap colours
-// a square, another tap changes its colour (later levels have two and three
-// colours), one more empties it. Copy it fast for a bonus. Every three
+// grid under it. Tap your squares until yours looks the same. Later levels
+// have two and three colours: pick the colour to paint with from the row
+// under the grid, then tap. A square tapped with the colour it already has
+// is emptied, so a slip is one tap to fix. Copy it fast for a bonus. Every three
 // patterns the next level: a bigger grid, more squares, more colours.
 // Rules in patternBoard.js; the same patterns for everyone in the room.
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import GameFrame from "./GameFrame";
 import GameOver from "./GameOver";
 import useGameEngine from "./useGameEngine";
 import useSpectate from "./useSpectate";
-import { makePattern, blank, tapCell, wrong, points, quickIn, levelOf, QUICK, ROUNDS_PER_LEVEL } from "./patternBoard";
+import { makePattern, blank, paintCell, wrong, points, quickIn, levelOf, QUICK, ROUNDS_PER_LEVEL } from "./patternBoard";
 
 const DONE_MS = 520;       // a copied pattern, before the next
 const COLS = [null, "var(--sky)", "var(--sun)", "var(--bubble)"];
@@ -23,7 +24,8 @@ export default function CopyCat(props) {
   // Taps act on this, not on rendered state: two fast taps in one tick must
   // each see the other.
   const live = useRef(null);
-  if (!live.current) live.current = { round: 0, mine: blank(makePattern(seed, 0).n), busy: false, t0: 0 };
+  if (!live.current) live.current = { round: 0, mine: blank(makePattern(seed, 0).n), busy: false, t0: 0, pen: 1 };
+  const [pen, setPen] = useState(1);               // the colour you're painting with
   const [round, setRound] = useState(0);
   const [mine, setMine] = useState(() => live.current.mine.slice());
   const [done, setDone] = useState(false);
@@ -59,7 +61,8 @@ export default function CopyCat(props) {
     const s = live.current;
     if (s.busy) return;
     const P = makePattern(seed, s.round);
-    s.mine = tapCell(s.mine, i, P.colours);
+    if (s.pen > P.colours) { s.pen = 1; setPen(1); }
+    s.mine = paintCell(s.mine, i, s.pen);
     setMine(s.mine.slice());
     eng.addMove();
     if (wrong(P.cells, s.mine) > 0) return;
@@ -91,8 +94,16 @@ export default function CopyCat(props) {
     { label: "Level", value: level },
     { label: "Copied", value: round },
   ];
+  const pick = (c) => { live.current.pen = c; setPen(c); };
+  // the paints (once there is more than one colour), and Clear
   const controls = !isSpectator ? (
-    <button type="button" className="press p-white sm" onClick={clear}>🧽 Clear</button>
+    <div className="cpy-pens">
+      {pat.colours > 1 && Array.from({ length: pat.colours }, (_, k) => k + 1).map((c) => (
+        <button key={c} type="button" className={`press cpy-pen${pen === c ? " on" : ""}`} style={{ backgroundColor: COLS[c] }}
+          aria-pressed={pen === c} aria-label={`Paint with colour ${c}`} onClick={() => pick(c)}>{pen === c ? "🖌️" : ""}</button>
+      ))}
+      <button type="button" className="press p-white sm" onClick={clear}>🧽 Clear</button>
+    </div>
   ) : null;
 
   return (
@@ -134,7 +145,7 @@ export default function CopyCat(props) {
                 ))}
               </div>
               <div className="muted cpy-help">
-                {pat.colours > 1 ? "Tap a square to colour it. Tap again to change the colour." : "Tap the squares to make yours look the same."}
+                {pat.colours > 1 ? "Pick a colour below, then tap squares. Tap a square again to empty it." : "Tap the squares to make yours look the same. Tap again to empty one."}
                 {" "}{ROUNDS_PER_LEVEL - (round % ROUNDS_PER_LEVEL)} more to level {level + 1}.
               </div>
             </div>

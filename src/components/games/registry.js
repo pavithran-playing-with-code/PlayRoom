@@ -77,12 +77,6 @@ const ALL = [
     Component: SumPop,
   },
   {
-    slug: "copycat", name: "Copy Cat", icon: "🐱",
-    blurb: "A pattern of coloured squares is shown: tap your grid until yours looks the same. Faster is better.",
-    minPlayers: 1, maxPlayers: 8, tag: "Focus", col: "var(--peach)",
-    Component: CopyCat,
-  },
-  {
     slug: "reaction", name: "Tap Rush", icon: "⚡",
     blurb: "Smash the lit tiles. Touch a bomb and you lose the streak.",
     minPlayers: 1, maxPlayers: 8, tag: "Reflex", col: "var(--sky)",
@@ -120,6 +114,12 @@ const ALL = [
     blurb: "Find the colour on the card before the bar runs out. Streaks score big.",
     minPlayers: 1, maxPlayers: 8, tag: "Reflex", col: "var(--berry)",
     Component: ColorDash,
+  },
+  {
+    slug: "copycat", name: "Copy Cat", icon: "🐱",
+    blurb: "A pattern of coloured squares is shown: tap your grid until yours looks the same. Faster is better.",
+    minPlayers: 1, maxPlayers: 8, tag: "Focus", col: "var(--peach)",
+    Component: CopyCat,
   },
   {
     slug: "pipes", name: "Pipes", icon: "🚰",

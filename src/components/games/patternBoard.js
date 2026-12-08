@@ -34,8 +34,11 @@ export function makePattern(seed, round) {
 }
 
 export const blank = (n) => new Array(n * n).fill(0);
-// a tap: empty → colour 1 → … → the last colour → empty
-export const tapCell = (mine, i, colours) => { const next = mine.slice(); next[i] = (next[i] + 1) % (colours + 1); return next; };
+// A tap paints the square with the colour you're holding; a square already
+// that colour is emptied. So any slip is one tap to put right. (It used to
+// cycle empty → colour 1 → colour 2 → empty: nobody guessed a second tap
+// changed the colour, and a wrong tap took three more to undo.)
+export const paintCell = (mine, i, colour) => { const next = mine.slice(); next[i] = next[i] === colour ? 0 : colour; return next; };
 // how many squares are still wrong
 export const wrong = (target, mine) => target.reduce((k, v, i) => k + (v !== (mine[i] || 0) ? 1 : 0), 0);
 export const points = (level, fill) => 10 + 2 * fill + 2 * level;

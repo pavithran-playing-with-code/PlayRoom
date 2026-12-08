@@ -172,7 +172,7 @@ export const HOW_TO = {
   copycat: {
     name: "Copy Cat",
     goal: "Make your grid look like the pattern.",
-    steps: ["A pattern of coloured squares is shown at the top.", "Tap squares in your grid to colour them the same. Later, a second tap changes the colour, and one more empties the square.", "Match it exactly and the next pattern comes. Copy it fast for a bonus.", "Every three patterns: a bigger grid and more colours."],
+    steps: ["A pattern of coloured squares is shown at the top.", "Tap squares in your grid to colour them the same. Tap a coloured square again to empty it.", "Later there are two and three colours: pick the one to paint with from the row under the grid.", "Match it exactly and the next pattern comes. Copy it fast for a bonus.", "Every three patterns: a bigger grid and more colours."],
     tip: "Read the pattern a row at a time, then tap that row.",
   },
   moving: {

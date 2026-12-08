@@ -1,27 +1,24 @@
-// scripts/check-newgames.mjs — Sum Pop and Ice Slide, the rules alone.
+// scripts/check-newgames.mjs — Sum Pop and Copy Cat, the rules alone.
 //   node scripts/check-newgames.mjs
-// Ice Slide: every level of many rooms has a way through, as short as it says.
+// Copy Cat: every pattern has the squares and colours its level says, and a
+// bot that taps each square the right number of times copies it.
 // Sum Pop: a bot that always pops the tiles the target was made of never gets stuck.
-import { makeLevel, solve, slide } from "../src/components/games/iceBoard.js";
+import { makePattern, blank, tapCell, wrong, rulesFor as patRules, levelOf } from "../src/components/games/patternBoard.js";
 import { newGrid, pickTarget, refill, sumOf, rulesFor, POPS_PER_LEVEL } from "../src/components/games/sumBoard.js";
 
 let bad = 0;
 const fail = (m) => { bad++; console.log("FAIL", m); };
 
-const pars = {};
-for (let seed = 1; seed <= 60; seed++) for (let level = 1; level <= 14; level++) {
-  const L = makeLevel(seed * 7919, level);
-  if (!L) { fail(`no level ${seed}/${level}`); continue; }
-  const path = solve(L);
-  if (!path) { fail(`no way through ${seed}/${level}`); continue; }
-  if (path.length !== L.par) fail(`par ${L.par} but shortest is ${path.length} (${seed}/${level})`);
-  let x = L.sx, y = L.sy;
-  for (const d of path) { const e = slide(L, x, y, d); x = e.x; y = e.y; }
-  if (x !== L.gx || y !== L.gy) fail(`the way through doesn't end on the star (${seed}/${level})`);
-  if (L.gx === L.sx && L.gy === L.sy) fail(`star on the start (${seed}/${level})`);
-  (pars[level] = pars[level] || []).push(L.par);
+for (let seed = 1; seed <= 40; seed++) for (let round = 0; round < 40; round++) {
+  const P = makePattern(seed * 7919, round), R = patRules(levelOf(round));
+  if (P.cells.length !== R.n * R.n) fail(`pattern size ${seed}/${round}`);
+  if (P.cells.filter(Boolean).length !== R.fill) fail(`squares filled ${seed}/${round}`);
+  if (P.cells.some((v) => v < 0 || v > R.colours)) fail(`colour out of range ${seed}/${round}`);
+  let mine = blank(P.n);
+  if (wrong(P.cells, mine) !== R.fill) fail(`an empty grid should be ${R.fill} wrong (${seed}/${round})`);
+  P.cells.forEach((v, k) => { for (let t = 0; t < v; t++) mine = tapCell(mine, k, P.colours); });
+  if (wrong(P.cells, mine) !== 0) fail(`tapping it out doesn't copy it (${seed}/${round})`);
 }
-console.log("Ice Slide pushes by level:", Object.entries(pars).map(([l, a]) => `${l}:${Math.min(...a)}-${Math.max(...a)}`).join(" "));
 
 for (let seed = 1; seed <= 40; seed++) {
   let level = 1, round = 0, pops = 0, cells = newGrid(seed, level);

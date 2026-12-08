@@ -217,15 +217,23 @@ There is no test runner. What works:
   friends as ghosts over `storm:pos`; a finger is raycast onto the arena,
   `toSim`) are built the same way: lazy `X.jsx` + `XInner.jsx`, rules
   untouched, `nameTag` from the look kit.
-- **Sum Pop** (slug `sumpop`) and **Ice Slide** (slug `iceslide`) are
-  score-attack puzzles, alone or against each other (no "Play together").
+- **Sum Pop** (slug `sumpop`) and **Copy Cat** (slug `copycat`) are
+  score-attack tap games, alone or against each other (no "Play together").
   Sum Pop (`sumBoard.js`, `SumPop.jsx`): tap tiles that add up to the target;
   the target is always the sum of tiles on the grid, so there is always an
-  answer; five pops a level. Ice Slide (`iceBoard.js`, `IceSlide.jsx`): a puck
-  slides until a rock or the edge stops it and must come to rest on the star;
-  a level's star is put on a resting place the search can reach, `par` pushes
-  away. `scripts/check-newgames.mjs` checks both sets of rules (a second).
-  Written without being run on a screen.
+  answer; five pops a level. Copy Cat (`patternBoard.js`, `CopyCat.jsx`): a
+  pattern of coloured squares is shown and you tap your own grid until it
+  matches (a tap cycles empty → colour 1 → … → empty); three patterns a
+  level. `scripts/check-newgames.mjs` checks both sets of rules (a second).
+  Written without being run on a screen. (Ice Slide, a sliding-puck puzzle,
+  was added and removed the same week: the user didn't like it.)
+- **Rail Runner** is in the "Ninja Run" look (2026-12): the runner is a
+  ninja (`mkHero` in `railScene.js`: headband tails, a sword on the back),
+  the themes are Blossom Hills, Bamboo Dusk and Lantern Night (`decor`).
+- **No lower picture quality anywhere** (the user asked, 2026-12): Hollow
+  Hours has no Quality button (always its best), no scene caps the pixel
+  ratio under 2, and Emberfall no longer turns its sharpness down when
+  frames are slow (`perfSample` returns at once).
 - **Sunshard Jump** (slug `sunshard`) is a 3D climb up the Sky Tree —
   all jumping, no attack; a slime is beaten by landing on it (three.js r128,
   loaded when the game opens). `towerWorld.js` builds the tree from the seed

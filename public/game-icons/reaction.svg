@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- Tap Rush: a grid of tiles, one lit, being tapped (PlayRoom's own drawing) -->
-  <rect x="6" y="10" width="116" height="116" rx="18" fill="#3a3f6b"/>
-  <rect x="6" y="4" width="116" height="116" rx="18" fill="#5c6bc0"/>
-  <g fill="#3f4a9a">
-    <rect x="16" y="14" width="28" height="28" rx="7"/><rect x="50" y="14" width="28" height="28" rx="7"/><rect x="84" y="14" width="28" height="28" rx="7"/>
-    <rect x="16" y="48" width="28" height="28" rx="7"/><rect x="84" y="48" width="28" height="28" rx="7"/>
-    <rect x="16" y="82" width="28" height="28" rx="7"/><rect x="50" y="82" width="28" height="28" rx="7"/><rect x="84" y="82" width="28" height="28" rx="7"/>
+  <!-- Tap Rush: four big tiles, one lit, a finger coming down on it (PlayRoom's own drawing) -->
+  <rect x="6" y="12" width="52" height="52" rx="13" fill="#3a2f8a"/><rect x="6" y="6" width="52" height="52" rx="13" fill="#6a5be0"/>
+  <rect x="6" y="72" width="52" height="52" rx="13" fill="#3a2f8a"/><rect x="6" y="66" width="52" height="52" rx="13" fill="#6a5be0"/>
+  <rect x="70" y="72" width="52" height="52" rx="13" fill="#3a2f8a"/><rect x="70" y="66" width="52" height="52" rx="13" fill="#6a5be0"/>
+  <!-- the lit one -->
+  <rect x="70" y="12" width="52" height="52" rx="13" fill="#e69500"/><rect x="70" y="6" width="52" height="52" rx="13" fill="#ffd93b"/>
+  <path d="M80 14h22" stroke="#fff6b8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M62 20l-8-5M62 44l-8 5" stroke="#ffd93b" stroke-width="6" stroke-linecap="round"/>
+  <!-- the finger -->
+  <g transform="rotate(-28 92 60)">
+    <rect x="80" y="36" width="24" height="56" rx="12" fill="#d98a52"/>
+    <rect x="80" y="32" width="24" height="56" rx="12" fill="#ffc58f"/>
+    <rect x="86" y="36" width="12" height="12" rx="6" fill="#ffe3c9"/>
+    <circle cx="96" cy="104" r="26" fill="#d98a52"/>
+    <circle cx="96" cy="100" r="26" fill="#ffc58f"/>
   </g>
-  <!-- the lit tile -->
-  <rect x="46" y="44" width="36" height="36" rx="9" fill="#f9a825"/>
-  <rect x="46" y="40" width="36" height="36" rx="9" fill="#ffeb3b"/>
-  <path d="M64 28v-9M40 58h-9M88 58h9M47 41l-6-6M81 41l6-6" stroke="#fff59d" stroke-width="5" stroke-linecap="round"/>
-  <!-- the tap -->
-  <circle cx="64" cy="58" r="27" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/>
-  <circle cx="64" cy="58" r="37" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>
-  <circle cx="64" cy="58" r="7" fill="#fff"/>
 </svg>

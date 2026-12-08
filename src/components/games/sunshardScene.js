@@ -40,7 +40,7 @@ export const MATE = [0x37c8e6, 0xa678ff, 0x62d36c, 0xff8fc7, 0xffd24a, 0xf4efe6,
 
 export function createScene(THREE, W, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(opts.maxDpr || 1.75, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(opts.maxDpr || 2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;

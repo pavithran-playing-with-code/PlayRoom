@@ -28,7 +28,7 @@ import Emberfall from "./Emberfall";
 import HollowGame from "./HollowGame";
 import ShadowSneak from "./ShadowSneak";
 import SumPop from "./SumPop";
-import IceSlide from "./IceSlide";
+import CopyCat from "./CopyCat";
 
 // `col` is the game's colour across the whole product — Home tile header,
 // Lobby picker, open-room card, peeking buddy. One game, one colour, everywhere.
@@ -69,6 +69,18 @@ const ALL = [
     blurb: "Answer fast, build a streak, watch the bonus points stack up.",
     minPlayers: 1, maxPlayers: 8, tag: "Brain", col: "var(--mint)",
     Component: SpeedMath,
+  },
+  {
+    slug: "sumpop", name: "Sum Pop", icon: "➕",
+    blurb: "Tap the numbers that add up to the target and they pop. Go over and you bust. Bigger grids, bigger sums.",
+    minPlayers: 1, maxPlayers: 8, tag: "Brain", col: "var(--mint)",
+    Component: SumPop,
+  },
+  {
+    slug: "copycat", name: "Copy Cat", icon: "🐱",
+    blurb: "A pattern of coloured squares is shown: tap your grid until yours looks the same. Faster is better.",
+    minPlayers: 1, maxPlayers: 8, tag: "Focus", col: "var(--peach)",
+    Component: CopyCat,
   },
   {
     slug: "reaction", name: "Tap Rush", icon: "⚡",
@@ -222,18 +234,6 @@ const ALL = [
     coopLabel: "one chapter — through every room together",
     coopNote: "You go on to each room only when both of you are through. Crouch to give your friend a boost; at the top of the tower, pull the two levers together. If it catches either of you, you both start that room again.",
     Component: HollowGame,
-  },
-  {
-    slug: "sumpop", name: "Sum Pop", icon: "➕",
-    blurb: "Tap the numbers that add up to the target and they pop. Go over and you bust. Bigger grids, bigger sums.",
-    minPlayers: 1, maxPlayers: 8, tag: "Brain", col: "var(--mint)",
-    Component: SumPop,
-  },
-  {
-    slug: "iceslide", name: "Ice Slide", icon: "🧊",
-    blurb: "Push the puck and it slides until something stops it. Work out the pushes that land it on the star.",
-    minPlayers: 1, maxPlayers: 8, tag: "Puzzle", col: "var(--ice)",
-    Component: IceSlide,
   },
   {
     slug: "sneak", name: "Shadow Sneak", icon: "🔦",

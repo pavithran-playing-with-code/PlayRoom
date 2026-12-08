@@ -236,6 +236,7 @@ const GAME_SEED = [
   { slug: "mahjong",   name: "Mahjong Solitaire", description: "Match pairs of free tiles to clear the board. Solo or 1v1!", min: 1, max: 8, icon: "🀄", active: 1 },
   { slug: "memory",    name: "Memory Match",      description: "Flip cards and find matching pairs. Race against friends!",   min: 1, max: 8, icon: "🃏", active: 1 },
   { slug: "speedmath", name: "Speed Math",        description: "Solve as many problems as you can before the clock runs out!", min: 1, max: 8, icon: "➗", active: 1 },
+  { slug: "sumpop",    name: "Sum Pop",           description: "Tap the numbers that add up to the target and they pop. Bigger grids, bigger sums.", min: 1, max: 8, icon: "➕", active: 1 },
   { slug: "reaction",  name: "Tap Rush",          description: "Tap the lit tiles fast — rack up points against the clock!",   min: 1, max: 8, icon: "⚡", active: 1 },
   { slug: "wordrush",  name: "Word Rush",         description: "Unscramble as many words as possible before time's up!",       min: 1, max: 8, icon: "🔤", active: 1 },
   { slug: "arrows",    name: "Arrow Escape",      description: "Tap an arrow to slide it off the board, but only if its path is clear.", min: 1, max: 8, icon: "🏹", active: 1 },
@@ -260,8 +261,7 @@ const GAME_SEED = [
   { slug: "emberfall", name: "Emberfall",         description: "A 3D island adventure, alone or with a friend: beat three guardians for their Ember Shards, then the Cinder Colossus.", min: 1, max: 2, icon: "🔥", active: 1 },
   { slug: "hollow",    name: "Hollow Hours",      description: "Two small children in a house built for giants, alone or together: past the Keeper and the Cuckoo, up the Bell Tower by midnight.", min: 1, max: 2, icon: "🕰️", active: 1 },
   { slug: "sneak",     name: "Shadow Sneak",      description: "A lighthouse sweeps its beam over the dark and walls cast real shadows: sneak from shadow to shadow and switch it off.", min: 1, max: 8, icon: "🔦", active: 1 },
-  { slug: "sumpop",    name: "Sum Pop",           description: "Tap the numbers that add up to the target and they pop. Bigger grids, bigger sums.", min: 1, max: 8, icon: "➕", active: 1 },
-  { slug: "iceslide",  name: "Ice Slide",         description: "Push the puck and it slides until something stops it. Land it on the star in as few pushes as you can.", min: 1, max: 8, icon: "🧊", active: 1 },
+  { slug: "copycat",   name: "Copy Cat",          description: "A pattern of coloured squares is shown: tap your grid until yours looks the same.", min: 1, max: 8, icon: "🐱", active: 1 },
   { slug: "movie",     name: "Movie Night",       description: "Not a game: a room to watch a movie together, from someone's phone, with everyone's voices.", min: 2, max: 4, icon: "🎬", active: 1 },
 ];
 

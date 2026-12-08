@@ -498,7 +498,7 @@ let renderer,scene,camera;
 const PERFX={n:0,hudT:0,mmT:0,avT:-1e9,av:[],en:[],fpsOn:/[?&]fps=1/.test(location.search),fT:0,fN:0,fEl:null};
 // one quality: shadows on (2048 map), full grass, pixel ratio up to 2 (lowered only by the frame-rate net)
 const SHADOW_MAP=2048,GRASS_MAX=10000;
-const PIX={max:Math.min(devicePixelRatio||1,touchDev?1.5:2),floor:1.25,cur:1,lowered:false};/* 1.5 at most on a touch screen */PIX.floor=Math.min(PIX.max,1.25);PIX.cur=PIX.max;
+const PIX={max:Math.min(devicePixelRatio||1,2),floor:1.25,cur:1,lowered:false};/* 1.5 at most on a touch screen */PIX.floor=Math.min(PIX.max,1.25);PIX.cur=PIX.max;
 try{renderer=new THREE.WebGLRenderer({canvas:glc,antialias:!touchDev,powerPreference:'high-performance'});}catch(e){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:20px sans-serif;z-index:99;background:#111;text-align:center;padding:20px">WebGL is not available in this browser, so Emberfall cannot start.</div>');throw e;}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;   // fix2: redrawn every 2nd frame (renderFrame)
 renderer.toneMapping=THREE.NoToneMapping;
@@ -4800,6 +4800,7 @@ $('bReload').addEventListener('click',()=>{try{if(game.st==='play')saveGame();}c
 const PERF={acc:0,wall:0,n:0,skip:2};
 function perfReset(){PERF.acc=PERF.wall=PERF.n=0;PERF.skip=2;}            // the first frames after a pause or resize don't count
 function perfSample(ms){
+  return;   /* always the best picture: the sharpness is never turned down (the user asked) */
   if(!touchDev||!(ms>0))return;if(PERF.skip>0){PERF.skip--;return;}
   PERF.wall+=ms;PERF.acc+=Math.min(ms,250);PERF.n++;if(PERF.wall<3000)return;      // one long hitch (a shader compiling) can't decide it alone
   const avg=PERF.acc/PERF.n;perfReset();

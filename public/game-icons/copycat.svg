@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Copy Cat: a small pattern, and the bigger grid being tapped to match it (PlayRoom's own drawing) -->
+  <!-- the pattern to copy -->
+  <rect x="4" y="8" width="46" height="46" rx="10" fill="#8a7fb0"/>
+  <rect x="4" y="4" width="46" height="46" rx="10" fill="#ffffff"/>
+  <g>
+    <rect x="9" y="9" width="11" height="11" rx="3" fill="#42a5f5"/><rect x="22" y="9" width="11" height="11" rx="3" fill="#e4e0ee"/><rect x="35" y="9" width="11" height="11" rx="3" fill="#ffca28"/>
+    <rect x="9" y="22" width="11" height="11" rx="3" fill="#e4e0ee"/><rect x="22" y="22" width="11" height="11" rx="3" fill="#42a5f5"/><rect x="35" y="22" width="11" height="11" rx="3" fill="#e4e0ee"/>
+    <rect x="9" y="35" width="11" height="11" rx="3" fill="#ffca28"/><rect x="22" y="35" width="11" height="11" rx="3" fill="#e4e0ee"/><rect x="35" y="35" width="11" height="11" rx="3" fill="#42a5f5"/>
+  </g>
+  <!-- the arrow from one to the other -->
+  <path d="M30 60c0 14 6 22 18 26" fill="none" stroke="#2e2140" stroke-width="6" stroke-linecap="round"/>
+  <path d="M42 76l12 12-16 4z" fill="#2e2140"/>
+  <!-- your grid: the same, nearly finished -->
+  <rect x="50" y="44" width="76" height="82" rx="14" fill="#8a7fb0"/>
+  <rect x="50" y="38" width="76" height="82" rx="14" fill="#ffffff"/>
+  <g>
+    <rect x="57" y="48" width="19" height="19" rx="5" fill="#1e7fd6"/><rect x="57" y="45" width="19" height="19" rx="5" fill="#42a5f5"/>
+    <rect x="79" y="45" width="19" height="19" rx="5" fill="#e4e0ee"/>
+    <rect x="101" y="48" width="19" height="19" rx="5" fill="#e09a00"/><rect x="101" y="45" width="19" height="19" rx="5" fill="#ffca28"/>
+    <rect x="57" y="68" width="19" height="19" rx="5" fill="#e4e0ee"/>
+    <rect x="79" y="71" width="19" height="19" rx="5" fill="#1e7fd6"/><rect x="79" y="68" width="19" height="19" rx="5" fill="#42a5f5"/>
+    <rect x="101" y="68" width="19" height="19" rx="5" fill="#e4e0ee"/>
+    <rect x="57" y="94" width="19" height="19" rx="5" fill="#e09a00"/><rect x="57" y="91" width="19" height="19" rx="5" fill="#ffca28"/>
+    <rect x="79" y="91" width="19" height="19" rx="5" fill="#e4e0ee"/>
+    <!-- the last square, being tapped -->
+    <rect x="101" y="91" width="19" height="19" rx="5" fill="#e4e0ee" stroke="#2e2140" stroke-width="3" stroke-dasharray="4 4"/>
+  </g>
+</svg>

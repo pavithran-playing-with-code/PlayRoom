@@ -1,10 +1,11 @@
 // src/components/games/railScene.js
 // Rail Runner's world in 3D (three.js r128, loaded only when the game opens),
-// in the "Sky Sprint" look: a railway over floating islands — a gravel bed
+// in the "Ninja Run" look: a railway over floating islands — a gravel bed
 // with a real track in each lane (sleepers and steel rails), kerbs and lamp
-// posts along it, grass on both sides — trees, cacti or neon crystals by
-// theme, floating islands drifting past, clouds, a sun (a moon at night) and
-// stars. The themes change as you run: Meadow Isles, Sunset Dunes, Neon Night.
+// posts along it, grass on both sides — cherry trees in blossom, bamboo, or
+// paper lanterns glowing in the dark by theme, floating islands drifting
+// past, clouds, a sun (a moon at night) and stars. The themes change as you
+// run: Blossom Hills, Bamboo Dusk, Lantern Night. The runner is a ninja.
 //
 // Only drawing: the rules stay in runnerSim.js. Its z runs forward; here the
 // runner heads down -z, so a sim distance d sits at z = -d. Lanes are -1/0/1,
@@ -14,11 +15,11 @@
 // createRailScene(THREE) -> { canvas, resize(w, h), frame(state), fx, dispose }
 //   frame({ s, t, dt, crashed })   s: the run (runnerSim)
 export const LANE = 3.2, CL = 36, THEME_M = 900;
-export const THEMES = ["Meadow Isles", "Sunset Dunes", "Neon Night"];
+export const THEMES = ["Blossom Hills", "Bamboo Dusk", "Lantern Night"];
 const RAW = [
-  { top: "#2f8fe6", bot: "#d4f0ff", fog: "#cfeeff", hs: "#ffffff", hg: "#6a9a5a", hi: 0.9, dc: "#fff3d6", di: 0.9, grass: "#58c765", path: "#6c675f", rail: "#ff6a4d", slp: "#7a5536", steel: "#d8dde6", sun: "#fff4c4", sz: 1, st: 0 },
-  { top: "#d9582e", bot: "#ffd49a", fog: "#ffcf94", hs: "#fff0d8", hg: "#a07a50", hi: 0.9, dc: "#ffc070", di: 0.95, grass: "#e3b96c", path: "#8a6446", rail: "#6a3424", slp: "#5a3a22", steel: "#f0caa0", sun: "#ffb46a", sz: 1.6, st: 0 },
-  { top: "#0a0820", bot: "#3a1a7a", fog: "#2a1466", hs: "#8f7aff", hg: "#1a1038", hi: 0.7, dc: "#a58bff", di: 0.55, grass: "#2f2470", path: "#2e2758", rail: "#37f0ff", slp: "#1c1640", steel: "#5ff4ff", sun: "#dcd4ff", sz: 0.6, st: 1 },
+  { top: "#5aa9f0", bot: "#ffe3ee", fog: "#ffdcea", hs: "#ffffff", hg: "#7aa860", hi: 0.95, dc: "#fff0e0", di: 0.9, grass: "#6fcf6a", path: "#7a7068", rail: "#e8506a", slp: "#7a5536", steel: "#d8dde6", sun: "#fff4d0", sz: 1, st: 0 },
+  { top: "#e0703a", bot: "#ffd9a0", fog: "#ffcf9a", hs: "#fff0d8", hg: "#6a7a40", hi: 0.9, dc: "#ffb870", di: 0.95, grass: "#9aa850", path: "#80694e", rail: "#2f7a4a", slp: "#5a3a22", steel: "#f0d0a8", sun: "#ff9a5a", sz: 1.6, st: 0 },
+  { top: "#070a1e", bot: "#1c2a5a", fog: "#16224c", hs: "#8fa0ff", hg: "#101830", hi: 0.7, dc: "#a8b8ff", di: 0.55, grass: "#1f3a4a", path: "#262c48", rail: "#ff5a3a", slp: "#181c34", steel: "#ffb070", sun: "#e8ecff", sz: 0.6, st: 1 },
 ];
 const HX = (x) => [1, 3, 5].map((i) => parseInt(x.substr(i, 2), 16) / 255);
 const KEYS = ["top", "bot", "fog", "hs", "hg", "dc", "grass", "path", "rail", "slp", "steel", "sun"];
@@ -54,11 +55,12 @@ function bake(T, merge, group) {
 }
 
 export function createRailScene(T, merge) {
-  // a phone: a little less sharp (it's small) and no edge smoothing at high
-  // density — 3D that drops frames makes the run feel heavy
+  // always the best picture, a phone too (it used to be drawn less sharp
+  // there; the user asked for no lower quality anywhere). A phone still gets
+  // a little less scenery beside the track: that is what kept the run light.
   const phone = !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
-  const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.3 : 1.75);
-  const renderer = new T.WebGLRenderer({ antialias: !phone || dpr < 1.5, powerPreference: "high-performance" });
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr);
   const canvas = renderer.domElement;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(65, 1, 0.1, 1500);
@@ -160,28 +162,41 @@ export function createRailScene(T, merge) {
   const gTrain = G(new T.BoxGeometry(2.7, 2.9, 1)), gTrainTop = G(new T.BoxGeometry(2.45, 0.3, 1)), gBand = G(new T.BoxGeometry(2.74, 0.3, 1)), gWin = G(new T.BoxGeometry(2.76, 0.7, 1)), gChassis = G(new T.BoxGeometry(2.3, 0.5, 1));
   const gFace = G(new T.PlaneGeometry(2.7, 2.9)), gLamp = G(new T.SphereGeometry(0.16, 8, 6)), gLegB = G(new T.BoxGeometry(0.16, 0.5, 0.16));
   const gTrunk = G(new T.CylinderGeometry(0.25, 0.35, 1.6, 6)), gCone = G(new T.ConeGeometry(1.7, 3.4, 7)), gSph = G(new T.SphereGeometry(1.7, 7, 5)), gRock = G(new T.IcosahedronGeometry(1.2, 0));
-  const gCact = G(new T.CylinderGeometry(0.4, 0.45, 3.4, 8)), gArm = G(new T.CylinderGeometry(0.25, 0.25, 1.1, 6)), gCry = G(new T.OctahedronGeometry(1, 0));
   const gIsl = G(new T.ConeGeometry(5, 7, 7).rotateX(Math.PI)), gIslTop = G(new T.CylinderGeometry(5, 5, 0.8, 7));
-  const mTrunk = mkL(0x6b4a2e), mPine = [mkL(0x1b7a46), mkL(0x2f9a58), mkL(0x3fae4a)], mCact = mkL(0x4f9a4a), mSand = [mkL(0xc98b52), mkL(0xb5764a)], mRock = mkL(0x8d8e99), mUnder = mkL(0x6a5648);
-  const mCry = [0x37f0ff, 0xff4fd8, 0xa58bff].map((c, i) => mkL(c, { emissive: [0x1296b0, 0xa01e8a, 0x5a3fc0][i] }));
+  const mTrunk = mkL(0x6b4a2e), mSand = [mkL(0xc98b52), mkL(0xb5764a)], mRock = mkL(0x8d8e99), mUnder = mkL(0x6a5648);
+  // the Ninja Run scenery: blossom, bamboo, stone and paper lanterns
+  const mBlossom = [mkL(0xffb7d5), mkL(0xff9ec7), mkL(0xffd1e6)], mBamboo = [mkL(0x6fbf5a), mkL(0x58a84a)], mLeaf = mkL(0x8fdc6a);
+  const mStone = mkL(0xa7a9b6), mLantern = [0xff5a3a, 0xffb03a].map((c, i) => mkL(c, { emissive: [0xc43a1a, 0xc47a10][i] })), mNightPine = mkL(0x1c4a44);
+  const gBamboo = G(new T.CylinderGeometry(0.13, 0.15, 5.4, 6)), gLeaf = G(new T.ConeGeometry(0.5, 1.1, 5)), gLantern = G(new T.SphereGeometry(0.55, 8, 6));
+  const gStoneBase = G(new T.BoxGeometry(0.9, 0.5, 0.9)), gStoneCap = G(new T.ConeGeometry(0.95, 0.6, 4));
+  let bloom = mBlossom[0];
   const mesh = (g, m, x, y, z, sx, sy, sz) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); if (sx) o.scale.set(sx, sy || sx, sz || sx); return o; };
-  let pine = mPine[0];             // one green a stretch (each extra material is another draw)
   function decor(th, x, z, grp) {
     const s = rnd(0.8, 1.7), r = Math.random();
     if (th === 0) {
-      if (r < 0.55) { grp.add(mesh(gTrunk, mTrunk, x, 0.8 * s - 0.2, z, s)); grp.add(mesh(gCone, pine, x, 2.4 * s, z, s)); grp.add(mesh(gCone, pine, x, 3.7 * s, z, s * 0.7)); }
-      else if (r < 0.85) { grp.add(mesh(gTrunk, mTrunk, x, 0.8 * s - 0.2, z, s)); grp.add(mesh(gSph, pine, x, 2.8 * s, z, s, s * 0.85, s)); }
+      // Blossom Hills: cherry trees in flower, a stone lantern now and then
+      if (r < 0.7) { grp.add(mesh(gTrunk, mTrunk, x, 0.8 * s - 0.2, z, s)); grp.add(mesh(gSph, bloom, x, 2.7 * s, z, s, s * 0.8, s)); grp.add(mesh(gSph, bloom, x + 0.9 * s, 2.2 * s, z + 0.3 * s, s * 0.6, s * 0.5, s * 0.6)); }
+      else if (r < 0.85) { grp.add(mesh(gStoneBase, mStone, x, 0.25, z, 1, 1.6, 1)); grp.add(mesh(gStoneBase, mStone, x, 1.0, z, 0.8, 1.2, 0.8)); grp.add(mesh(gStoneCap, mStone, x, 1.75, z)); }
       else grp.add(mesh(gRock, mRock, x, 0.4 * s, z, s, s * 0.6, s));
     } else if (th === 1) {
-      if (r < 0.55) { const c = new T.Group(); c.add(mesh(gCact, mCact, 0, 1.4, 0, 1), mesh(gArm, mCact, 0.7, 1.9, 0, 1), mesh(gArm, mCact, -0.7, 1.4, 0, 1)); c.position.set(x, -0.2, z); c.scale.setScalar(s); grp.add(c); }
-      else grp.add(mesh(gRock, pick(mSand), x, 0.5 * s, z, s * 1.3, s * 0.8, s * 1.1));
-    } else if (r < 0.7) grp.add(mesh(gCry, pick(mCry), x, 1.6 * s, z, 0.6 * s, 2 * s, 0.6 * s));
+      // Bamboo Dusk: clumps of bamboo
+      if (r < 0.75) {
+        for (let b = 0; b < 3; b++) {
+          const bx = x + (b - 1) * 0.5 + rnd(-0.15, 0.15), bz = z + rnd(-0.4, 0.4), h = s * rnd(0.8, 1.15), m = mBamboo[b % 2];
+          grp.add(mesh(gBamboo, m, bx, 2.7 * h - 0.2, bz, 1, h, 1));
+          grp.add(mesh(gLeaf, mLeaf, bx + 0.25, 5.2 * h, bz, 1));
+        }
+      } else grp.add(mesh(gRock, pick(mSand), x, 0.5 * s, z, s * 1.3, s * 0.8, s * 1.1));
+    } else if (r < 0.5) {
+      // Lantern Night: a paper lantern glowing on a post
+      grp.add(mesh(gTrunk, mPole, x, 1.5, z, 0.35, 2, 0.35)); grp.add(mesh(gLantern, pick(mLantern), x, 3.4, z, 1, 1.25, 1));
+    } else if (r < 0.85) { grp.add(mesh(gTrunk, mTrunk, x, 0.8 * s - 0.2, z, s)); grp.add(mesh(gCone, mNightPine, x, 2.4 * s, z, s)); grp.add(mesh(gCone, mNightPine, x, 3.7 * s, z, s * 0.7)); }
     else grp.add(mesh(gRock, mRock, x, 0.4 * s, z, s, s * 0.6, s));
   }
   let chunks = [], lastChunkZ = CL;
   function mkChunk(zc, th) {
     const g = new T.Group();
-    pine = pick(mPine);
+    bloom = pick(mBlossom);          // one pink a stretch (each extra material is another draw)
     g.add(mesh(gPath, mPath, 0, -0.4, 0), mesh(gSide, mGrass, -LANE * 1.5 - 7.4, -1.45, 0), mesh(gSide, mGrass, LANE * 1.5 + 7.4, -1.45, 0),
       mesh(gRail, mRail, -LANE * 1.5 - 0.1, 0.28, 0), mesh(gRail, mRail, LANE * 1.5 + 0.1, 0.28, 0));
     for (const lx of [-LANE, 0, LANE]) {
@@ -197,9 +212,9 @@ export function createRailScene(T, merge) {
       const I = new T.Group();
       I.add(mesh(gIsl, mUnder, 0, -3.4, 0), mesh(gIslTop, mGrass, 0, 0.2, 0));
       I.position.set(sd * rnd(26, 48), rnd(-7, 2), rnd(-CL / 2, CL / 2)); I.scale.setScalar(rnd(0.6, 1.2));
-      if (th === 0) I.add(mesh(gTrunk, mTrunk, 0, 1.4, 0), mesh(gCone, pine, 0, 3.4, 0));
-      else if (th === 1) I.add(mesh(gCact, mCact, 0, 2.2, 0, 0.8));
-      else I.add(mesh(gCry, pick(mCry), 0, 3, 0, 1, 3, 1));
+      if (th === 0) I.add(mesh(gTrunk, mTrunk, 0, 1.4, 0), mesh(gSph, bloom, 0, 3.6, 0, 1.1, 0.9, 1.1));
+      else if (th === 1) I.add(mesh(gBamboo, mBamboo[0], -0.4, 2.9, 0), mesh(gBamboo, mBamboo[1], 0.4, 2.5, 0.2, 1, 0.85, 1), mesh(gLeaf, mLeaf, -0.2, 5.6, 0));
+      else I.add(mesh(gTrunk, mPole, 0, 1.9, 0, 0.35, 2, 0.35), mesh(gLantern, pick(mLantern), 0, 3.8, 0, 1, 1.25, 1));
       g.add(I);
     }
     const baked = bake(T, merge, g);
@@ -209,45 +224,63 @@ export function createRailScene(T, merge) {
   const dropChunk = (c) => { scene.remove(c.g); for (const geo of c.g.userData.geos || []) geo.dispose(); };
 
   // ── the runner ──
-  // A big-headed kid in a hoodie and a backwards cap in your colour. The
-  // camera is behind, so the back — the cap's peak, the hood — carries the
-  // look. Legs swing from the hip and arms from the
-  // shoulder (poseHero).
+  // A ninja: a dark suit, a hood with a band of face showing, and — in your
+  // colour — a headband whose two tails fly out behind, a sash, and the grip
+  // of the sword across the back. The camera is behind, so the back carries
+  // the look: the knot and its tails, the sword. Legs swing from the hip and
+  // arms from the shoulder (poseHero); the tails stream in the wind.
   function mkHero(colour) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner);
-    const DARK = 0x2e2140;
     const col = mk(colour), colDk = mk(new T.Color(colour).multiplyScalar(0.7).getHex());
+    const suit = mk(0x2b2f45), suitDk = mk(0x1d2033), skin = mk(0xffd9b8), steel = mk(0xdfe6f2), dark = mk(0x14151f), white = mk(0xffffff);
     const S = (r) => G(new T.SphereGeometry(r, 16, 12));
+    const B = (w, h, d) => G(new T.BoxGeometry(w, h, d));
     const add = (m, line = 1.07, to = inner) => { to.add(m); if (line) to.add(ink(m, line)); return m; };
-    const eyes = (y, z, spread = 0.14) => { for (const sx of [-1, 1]) add(mesh(S(0.055), mk(DARK), sx * spread, y, z), 0); };
-    const legLen = 0.42;
-    const fur = mk(0xffd9b8), limb = mk(0x3c3550), hand = fur, foot = mk(0xffffff);
-    add(mesh(S(0.48), col, 0, 1.02, 0, 1, 1.08, 0.95));
-    add(mesh(G(new T.BoxGeometry(0.38, 0.18, 0.06)), colDk, 0, 0.92, -0.42), 0);
-    add(mesh(S(0.44), fur, 0, 1.82, 0));
-    add(mesh(G(new T.SphereGeometry(0.46, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)), col, 0, 1.86, 0, 1, 0.8, 1));
-    add(mesh(G(new T.BoxGeometry(0.4, 0.05, 0.3)), col, 0, 1.86, 0.48), 1.15);            // the peak, at the back
-    add(mesh(S(0.05), mk(0xffffff), 0, 2.23, 0), 0);
-    for (const sx of [-1, 1]) add(mesh(S(0.1), mk(0x3b2a20), sx * 0.36, 1.8, 0.1, 0.6, 1, 1), 0);
-    eyes(1.84, -0.4, 0.15);
-    add(mesh(G(new T.TorusGeometry(0.06, 0.015, 4, 8, Math.PI)), mk(0x9a3a2a), 0, 1.7, -0.41), 0).rotation.z = Math.PI;
+    const legLen = 0.46;
+    // body, and the sash round it
+    add(mesh(S(0.44), suit, 0, 1.02, 0, 1, 1.1, 0.9));
+    add(mesh(G(new T.CylinderGeometry(0.43, 0.43, 0.16, 14)), col, 0, 0.86, 0, 1, 1, 0.92), 0);
+    add(mesh(B(0.16, 0.34, 0.06), colDk, 0.2, 0.7, 0.36), 0);                            // the sash's end, hanging at the back
+    // the head: a hood, the face showing in a band at the front
+    add(mesh(S(0.42), suit, 0, 1.8, 0));
+    add(mesh(B(0.5, 0.17, 0.1), skin, 0, 1.83, -0.36), 0);
+    for (const sx of [-1, 1]) { add(mesh(S(0.06), white, sx * 0.13, 1.84, -0.41), 0); add(mesh(S(0.035), dark, sx * 0.13, 1.84, -0.455), 0); }
+    for (const sx of [-1, 1]) { const brow = mesh(B(0.16, 0.035, 0.03), dark, sx * 0.13, 1.92, -0.42); brow.rotation.z = sx * -0.35; add(brow, 0); }
+    // the headband, its knot at the back, and two tails
+    add(mesh(G(new T.CylinderGeometry(0.435, 0.435, 0.12, 16)), col, 0, 1.98, 0), 0);
+    add(mesh(S(0.09), col, 0, 1.98, 0.44), 1.1);
+    const tails = [];
+    for (const sx of [-1, 1]) {
+      const tl = new T.Group(); tl.position.set(sx * 0.05, 1.98, 0.46);
+      const strip = mesh(B(0.11, 0.035, 0.7), col, 0, 0, 0.35);
+      tl.add(strip, ink(strip, 1.12));
+      tl.rotation.set(-0.25, sx * 0.22, 0);
+      inner.add(tl); tails.push(tl);
+    }
+    // the sword across the back: a dark scabbard, a guard, the grip in your colour
+    const sword = new T.Group(); sword.position.set(0, 1.25, 0.42); sword.rotation.z = 0.7;
+    const scab = mesh(B(0.09, 1.25, 0.07), suitDk, 0, 0, 0), guard = mesh(B(0.24, 0.05, 0.12), steel, 0, 0.6, 0), grip = mesh(B(0.08, 0.34, 0.07), col, 0, 0.8, 0);
+    sword.add(scab, ink(scab, 1.12), guard, grip, ink(grip, 1.15));
+    inner.add(sword);
     const legs = [], arms = [];
     for (const sx of [-1, 1]) {
-      const p = new T.Group(); p.position.set(sx * 0.2, 0.64, 0);
-      const leg = mesh(G(new T.CylinderGeometry(0.12, 0.11, legLen, 10)), limb, 0, -legLen / 2, 0);
-      const shoe = mesh(S(0.16), foot, 0, -legLen - 0.06, -0.06, 1, 0.7, 1.35);
-      p.add(leg, ink(leg), shoe, ink(shoe));
+      const p = new T.Group(); p.position.set(sx * 0.19, 0.64, 0);
+      const leg = mesh(G(new T.CylinderGeometry(0.12, 0.1, legLen, 10)), suit, 0, -legLen / 2, 0);
+      const wrap = mesh(G(new T.CylinderGeometry(0.105, 0.1, 0.14, 10)), col, 0, -legLen + 0.09, 0);
+      const shoe = mesh(S(0.15), suitDk, 0, -legLen - 0.05, -0.06, 1, 0.7, 1.35);
+      p.add(leg, ink(leg), wrap, shoe, ink(shoe));
       inner.add(p); legs.push(p);
-      const ar = new T.Group(); ar.position.set(sx * 0.5, 1.3, 0);
-      const sleeve = mesh(G(new T.CylinderGeometry(0.1, 0.09, 0.4, 10)), col, 0, -0.19, 0);
-      const paw = mesh(S(0.11), hand, 0, -0.42, 0);
-      ar.add(sleeve, ink(sleeve), paw, ink(paw, 1.12));
+      const ar = new T.Group(); ar.position.set(sx * 0.47, 1.3, 0);
+      const sleeve = mesh(G(new T.CylinderGeometry(0.1, 0.085, 0.42, 10)), suit, 0, -0.2, 0);
+      const cuff = mesh(G(new T.CylinderGeometry(0.09, 0.088, 0.1, 10)), col, 0, -0.36, 0);
+      const paw = mesh(S(0.1), skin, 0, -0.45, 0);
+      ar.add(sleeve, ink(sleeve), cuff, paw, ink(paw, 1.12));
       inner.add(ar); arms.push(ar);
     }
     const sh = new T.Mesh(G(new T.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2)), keep(new T.MeshBasicMaterial({ map: glow, color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false })));
     sh.position.y = 0.03;
     scene.add(g, sh);
-    return { g, inner, legs, arms, sh, phase: Math.random() * 6 };
+    return { g, inner, legs, arms, tails, sh, phase: Math.random() * 6 };
   }
   const hero = mkHero(0xff7a3d);
   // A jump is drawn higher than the rules' 1.3 m (JUMP_LOOK): next to a 2 m
@@ -271,6 +304,8 @@ export function createRailScene(T, merge) {
       h.legs[0].rotation.x = sliding ? -1 : a; h.legs[1].rotation.x = sliding ? -1 : b;
       h.arms[0].rotation.x = grounded ? -a * 0.8 : -2.4; h.arms[1].rotation.x = grounded ? -b * 0.8 : -2.4;
     }
+    // the headband's tails stream behind, faster the faster you run
+    if (h.tails) h.tails.forEach((tl, i) => { tl.rotation.x = -0.25 + Math.sin(t * 13 + i * 1.7) * 0.22 + (grounded ? 0 : 0.5); tl.rotation.y = (i ? 1 : -1) * 0.22 + Math.sin(t * 9 + i) * 0.18; });
     h.g.visible = safe ? Math.sin(t * 40) > 0 : true;
   }
 

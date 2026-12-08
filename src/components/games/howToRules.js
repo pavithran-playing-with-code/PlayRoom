@@ -169,11 +169,11 @@ export const HOW_TO = {
     steps: ["A target is shown at the top: tap numbers that add up to it exactly.", "Tap a number again to take it back.", "Go over the target and you bust: a few points gone, and your streak.", "Five pops and the next level: a bigger grid and bigger sums."],
     tip: "Start with the biggest number that fits, then fill the gap.",
   },
-  iceslide: {
-    name: "Ice Slide",
-    goal: "Bring the puck to rest on the star.",
-    steps: ["Swipe (or use the arrows): the puck slides until a rock or the edge stops it.", "It can't stop on its own, so use the rocks to stop where you need to.", "Fewer pushes, more points. The number after the / is the fewest it can be done in.", "Stuck? ↺ Start puts the puck back. Skip costs a few points."],
-    tip: "Work backwards from the star: what would it have to hit to stop there?",
+  copycat: {
+    name: "Copy Cat",
+    goal: "Make your grid look like the pattern.",
+    steps: ["A pattern of coloured squares is shown at the top.", "Tap squares in your grid to colour them the same. Later, a second tap changes the colour, and one more empties the square.", "Match it exactly and the next pattern comes. Copy it fast for a bonus.", "Every three patterns: a bigger grid and more colours."],
+    tip: "Read the pattern a row at a time, then tap that row.",
   },
   moving: {
     name: "Moving Day",

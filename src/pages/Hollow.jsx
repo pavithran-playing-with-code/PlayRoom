@@ -29,13 +29,13 @@ import { useSocket } from "../utils/SocketContext";
 const KID_MS = 66, ROOM_MS = 125, FRESH_MS = 5000;
 
 const HUD_MS = 150;
-const QN = ["Low", "Medium", "High"];
 const coarse = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* fine */ } },
 };
-const loadQ = () => { const v = store.get("hh_q", null); return v == null ? (coarse ? 0 : 1) : v; };
+// Always the best picture (the user asked: no Low or Medium anywhere in PlayRoom).
+const loadQ = () => 2;
 // How tense the moment is, 0..1, for the score: the Keeper close, or after
 // you; hanging, high up near an edge, a long fall; a little under furniture;
 // almost nothing on the floor.
@@ -104,7 +104,7 @@ export function HollowView({ room: RM = null }) {
   const queued = useRef({ jump: false, grab: false });
   const prevGrab = useRef(false);
 
-  const [q, setQ] = useState(loadQ);
+  const [q] = useState(loadQ);
   const qRef = useRef(q);
   qRef.current = q;
   const [screen, setScreen] = useState("title");          // title | play | pause | done
@@ -199,7 +199,6 @@ export function HollowView({ room: RM = null }) {
     setScreen(v ? "pause" : "play");
   }, []);
 
-  const changeQ = () => { const n = (q + 1) % 3; setQ(n); store.set("hh_q", n); if (scene.current) scene.current.setQuality(n); };
 
   // the loop
   useEffect(() => {
@@ -408,7 +407,6 @@ export function HollowView({ room: RM = null }) {
           <div className="hh-row">
             <button onClick={() => start(0)} disabled={!ready}>{ready ? (saved > 0 ? "Begin again" : "Begin") : "Loading…"}</button>
             {ready && saved > 0 && <button onClick={() => start(saved)}>Continue · {ROOM_TITLES[ROOM_NAMES[saved]]}</button>}
-            <button onClick={changeQ}>Quality: {QN[q]}</button>
           </div>
           <p className="hh-small">
             {coarse
@@ -423,7 +421,6 @@ export function HollowView({ room: RM = null }) {
         <div className="hh-ov">
           <h1 className="hh-h2">PAUSED</h1>
           <button onClick={() => pause(false)}>Resume</button>
-          <button onClick={changeQ}>Quality: {QN[q]}</button>
           {inRoom ? <button onClick={leave}>Leave</button> : <button onClick={() => setScreen("title")}>Give up</button>}
         </div>
       )}

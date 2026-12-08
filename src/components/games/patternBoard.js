@@ -34,11 +34,22 @@ export function makePattern(seed, round) {
 }
 
 export const blank = (n) => new Array(n * n).fill(0);
-// A tap paints the square with the colour you're holding; a square already
-// that colour is emptied. So any slip is one tap to put right. (It used to
-// cycle empty → colour 1 → colour 2 → empty: nobody guessed a second tap
-// changed the colour, and a wrong tap took three more to undo.)
-export const paintCell = (mine, i, colour) => { const next = mine.slice(); next[i] = next[i] === colour ? 0 : colour; return next; };
+// One colour at a time, and the game says which: first all the blue squares,
+// then — by itself, the moment the blue ones are right — the yellow, then the
+// pink. `penFor` is the colour you are on: the first one whose squares aren't
+// all in place (or that has a square too many). A tap on an empty square
+// paints it that colour; a tap on a painted square empties it — so a slip is
+// one tap to put right, and there is nothing to choose.
+// (Tried and dropped: a tap cycling through the colours — nobody guessed it,
+// and a wrong tap took three more to undo — and colour buttons under the
+// grid, which were a chore to play.)
+export function penFor(target, mine, colours) {
+  for (let c = 1; c <= colours; c++) {
+    for (let i = 0; i < target.length; i++) if ((target[i] === c) !== ((mine[i] || 0) === c)) return c;
+  }
+  return colours;
+}
+export const tapCell = (target, mine, i, colours) => { const next = mine.slice(); next[i] = next[i] ? 0 : penFor(target, mine, colours); return next; };
 // how many squares are still wrong
 export const wrong = (target, mine) => target.reduce((k, v, i) => k + (v !== (mine[i] || 0) ? 1 : 0), 0);
 export const points = (level, fill) => 10 + 2 * fill + 2 * level;

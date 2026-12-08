@@ -223,8 +223,10 @@ There is no test runner. What works:
   the target is always the sum of tiles on the grid, so there is always an
   answer; five pops a level. Copy Cat (`patternBoard.js`, `CopyCat.jsx`): a
   pattern of coloured squares is shown and you tap your own grid until it
-  matches (you paint with the colour picked under the grid; the same colour
-  again empties a square, so a slip is one tap to fix); three patterns a
+  matches. Colours go one at a time and the game says which (`penFor`): an
+  empty square tapped takes that colour, a painted one is emptied, so a slip
+  is one tap to fix (a tap cycling the colours, and colour buttons, were both
+  tried and dropped); three patterns a
   level. `scripts/check-newgames.mjs` checks both sets of rules (a second).
   Written without being run on a screen. (Ice Slide, a sliding-puck puzzle,
   was added and removed the same week: the user didn't like it.)

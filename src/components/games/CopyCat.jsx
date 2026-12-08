@@ -1,9 +1,9 @@
 // src/components/games/CopyCat.jsx
 // Copy Cat: a small pattern of coloured squares at the top, your own empty
-// grid under it. Tap your squares until yours looks the same. Later levels
-// have two and three colours: pick the colour to paint with from the row
-// under the grid, then tap. A square tapped with the colour it already has
-// is emptied, so a slip is one tap to fix. Copy it fast for a bonus. Every three
+// grid under it. Tap your squares until yours looks the same; tap a painted
+// square to empty it. Later levels have two and three colours, done one at a
+// time: the game says "now the blue squares", and moves on to the yellow by
+// itself when the blue are right. Copy it fast for a bonus. Every three
 // patterns the next level: a bigger grid, more squares, more colours.
 // Rules in patternBoard.js; the same patterns for everyone in the room.
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -11,10 +11,11 @@ import GameFrame from "./GameFrame";
 import GameOver from "./GameOver";
 import useGameEngine from "./useGameEngine";
 import useSpectate from "./useSpectate";
-import { makePattern, blank, paintCell, wrong, points, quickIn, levelOf, QUICK, ROUNDS_PER_LEVEL } from "./patternBoard";
+import { makePattern, blank, tapCell, penFor, wrong, points, quickIn, levelOf, QUICK, ROUNDS_PER_LEVEL } from "./patternBoard";
 
 const DONE_MS = 520;       // a copied pattern, before the next
 const COLS = [null, "var(--sky)", "var(--sun)", "var(--bubble)"];
+const NAMES = [null, "blue", "yellow", "pink"];
 
 export default function CopyCat(props) {
   const { roomCode, seed, players, currentUser, onGameEnd, durationSeconds = 120,
@@ -24,8 +25,7 @@ export default function CopyCat(props) {
   // Taps act on this, not on rendered state: two fast taps in one tick must
   // each see the other.
   const live = useRef(null);
-  if (!live.current) live.current = { round: 0, mine: blank(makePattern(seed, 0).n), busy: false, t0: 0, pen: 1 };
-  const [pen, setPen] = useState(1);               // the colour you're painting with
+  if (!live.current) live.current = { round: 0, mine: blank(makePattern(seed, 0).n), busy: false, t0: 0 };
   const [round, setRound] = useState(0);
   const [mine, setMine] = useState(() => live.current.mine.slice());
   const [done, setDone] = useState(false);
@@ -61,8 +61,7 @@ export default function CopyCat(props) {
     const s = live.current;
     if (s.busy) return;
     const P = makePattern(seed, s.round);
-    if (s.pen > P.colours) { s.pen = 1; setPen(1); }
-    s.mine = paintCell(s.mine, i, s.pen);
+    s.mine = tapCell(P.cells, s.mine, i, P.colours);
     setMine(s.mine.slice());
     eng.addMove();
     if (wrong(P.cells, s.mine) > 0) return;
@@ -94,16 +93,10 @@ export default function CopyCat(props) {
     { label: "Level", value: level },
     { label: "Copied", value: round },
   ];
-  const pick = (c) => { live.current.pen = c; setPen(c); };
-  // the paints (once there is more than one colour), and Clear
+  // the colour being placed now (more than one colour: they go one at a time)
+  const pen = penFor(pat.cells, mine, pat.colours), many = pat.colours > 1;
   const controls = !isSpectator ? (
-    <div className="cpy-pens">
-      {pat.colours > 1 && Array.from({ length: pat.colours }, (_, k) => k + 1).map((c) => (
-        <button key={c} type="button" className={`press cpy-pen${pen === c ? " on" : ""}`} style={{ backgroundColor: COLS[c] }}
-          aria-pressed={pen === c} aria-label={`Paint with colour ${c}`} onClick={() => pick(c)}>{pen === c ? "🖌️" : ""}</button>
-      ))}
-      <button type="button" className="press p-white sm" onClick={clear}>🧽 Clear</button>
-    </div>
+    <button type="button" className="press p-white sm" onClick={clear}>🧽 Clear</button>
   ) : null;
 
   return (
@@ -123,7 +116,7 @@ export default function CopyCat(props) {
           const n = pat.n;
           const small = Math.floor(Math.max(16, Math.min(30, (h * 0.2) / n)));
           const gap = Math.round(Math.max(5, Math.min(10, Math.min(w, h) * 0.018)));
-          const top = small * n + 3 * (n - 1) + 86;        // the pattern, its card, the lines of text
+          const top = small * n + 3 * (n - 1) + 86 + (many ? 40 : 0);        // the pattern, its card, the lines of text (and which colour is on)
           const cell = Math.floor(Math.max(34, Math.min(92, (w - gap * (n - 1)) / n, (h - top - gap * (n - 1)) / n)));
           return (
             <div style={{ textAlign: "center" }}>
@@ -131,11 +124,16 @@ export default function CopyCat(props) {
                 <div className="cpy-card">
                   <small>Copy this</small>
                   <div className="cpy-mini" style={{ gridTemplateColumns: `repeat(${n}, ${small}px)`, gridAutoRows: `${small}px` }}>
-                    {pat.cells.map((v, i) => <i key={i} style={{ background: v ? COLS[v] : undefined }} className={v ? "on" : ""} />)}
+                    {pat.cells.map((v, i) => <i key={i} style={{ background: v ? COLS[v] : undefined }} className={v ? `on${many && left > 0 && v !== pen ? " wait" : ""}` : ""} />)}
                   </div>
                 </div>
                 <div className={`cpy-left${left === 0 ? " ok" : ""}`}>{left === 0 ? "✓" : left}<small>{left === 0 ? "done" : "to go"}</small></div>
               </div>
+              {many && (
+                <div className="cpy-now" style={{ backgroundColor: left === 0 ? "var(--lime)" : COLS[pen] }}>
+                  {left === 0 ? "All done!" : <>Now the <b>{NAMES[pen]}</b> squares</>}
+                </div>
+              )}
               <div className={`cpy-grid${done ? " done" : ""}`} style={{ gridTemplateColumns: `repeat(${n}, ${cell}px)`, gridAutoRows: `${cell}px`, gap }}>
                 {mine.map((v, i) => (
                   <button key={i} type="button" className={`press cpy-cell${v ? " on" : ""}`}
@@ -145,7 +143,7 @@ export default function CopyCat(props) {
                 ))}
               </div>
               <div className="muted cpy-help">
-                {pat.colours > 1 ? "Pick a colour below, then tap squares. Tap a square again to empty it." : "Tap the squares to make yours look the same. Tap again to empty one."}
+                {many ? "One colour at a time: the next starts by itself. Tap a square again to empty it." : "Tap the squares to make yours look the same. Tap again to empty one."}
                 {" "}{ROUNDS_PER_LEVEL - (round % ROUNDS_PER_LEVEL)} more to level {level + 1}.
               </div>
             </div>

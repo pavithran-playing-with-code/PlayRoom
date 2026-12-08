@@ -914,9 +914,9 @@ input::-ms-reveal,input::-ms-clear{display:none}
 .press.cpy-cell{padding:0;border-radius:16px;--lift:4px;background-color:var(--card)}
 .press.cpy-cell.on{background-image:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 55%)}
 .cpy-help{margin-top:10px;font-size:.8rem}
-.cpy-pens{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.press.cpy-pen{width:52px;height:46px;padding:0;border-radius:16px;font-size:1.25rem;line-height:1;opacity:.6}
-.press.cpy-pen.on{opacity:1;box-shadow:0 4px 0 var(--ink),0 0 0 4px var(--card),0 0 0 7px var(--ink);transform:translateY(-2px)}
+.cpy-mini i.wait{opacity:.38}
+.cpy-now{display:inline-block;margin:0 auto 10px;padding:5px 16px;border:3px solid var(--ink);border-radius:999px;font-weight:700;box-shadow:0 3px 0 var(--ink);transition:background-color .15s}
+.cpy-now b{font-family:Fredoka,sans-serif;font-size:1.05rem}
 /* bubbles: round, glossy, bobbing gently; they pop when they're found */
 .nr-top{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
 .nr-top .nr-find{margin-bottom:0}

@@ -260,6 +260,8 @@ const GAME_SEED = [
   { slug: "emberfall", name: "Emberfall",         description: "A 3D island adventure, alone or with a friend: beat three guardians for their Ember Shards, then the Cinder Colossus.", min: 1, max: 2, icon: "🔥", active: 1 },
   { slug: "hollow",    name: "Hollow Hours",      description: "Two small children in a house built for giants, alone or together: past the Keeper and the Cuckoo, up the Bell Tower by midnight.", min: 1, max: 2, icon: "🕰️", active: 1 },
   { slug: "sneak",     name: "Shadow Sneak",      description: "A lighthouse sweeps its beam over the dark and walls cast real shadows: sneak from shadow to shadow and switch it off.", min: 1, max: 8, icon: "🔦", active: 1 },
+  { slug: "sumpop",    name: "Sum Pop",           description: "Tap the numbers that add up to the target and they pop. Bigger grids, bigger sums.", min: 1, max: 8, icon: "➕", active: 1 },
+  { slug: "iceslide",  name: "Ice Slide",         description: "Push the puck and it slides until something stops it. Land it on the star in as few pushes as you can.", min: 1, max: 8, icon: "🧊", active: 1 },
   { slug: "movie",     name: "Movie Night",       description: "Not a game: a room to watch a movie together, from someone's phone, with everyone's voices.", min: 2, max: 4, icon: "🎬", active: 1 },
 ];
 

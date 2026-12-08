@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Sum Pop: two number tiles that add up, and the sum they make (PlayRoom's own drawing) -->
+  <rect x="6" y="14" width="50" height="50" rx="13" fill="#1f6fd0"/>
+  <rect x="6" y="8" width="50" height="50" rx="13" fill="#42a5f5"/>
+  <text x="31" y="46" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" text-anchor="middle" fill="#fff">3</text>
+  <rect x="72" y="14" width="50" height="50" rx="13" fill="#c2185b"/>
+  <rect x="72" y="8" width="50" height="50" rx="13" fill="#f06292"/>
+  <text x="97" y="46" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" text-anchor="middle" fill="#fff">4</text>
+  <path d="M64 22v22M53 33h22" stroke="#37474f" stroke-width="7" stroke-linecap="round"/>
+  <!-- the sum, bursting -->
+  <path d="M64 62l9 9 12-4 1 13 12 6-8 10 4 12-13 2-5 12-12-6-12 6-5-12-13-2 4-12-8-10 12-6 1-13 12 4z" fill="#f9a825"/>
+  <path d="M64 67l8 8 10-3 1 11 10 5-7 8 3 10-11 2-4 10-10-5-10 5-4-10-11-2 3-10-7-8 10-5 1-11 10 3z" fill="#ffeb3b"/>
+  <text x="64" y="105" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" text-anchor="middle" fill="#5d4037">7</text>
+</svg>

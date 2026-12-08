@@ -21,6 +21,7 @@ const POSTERS = {
   storm: "#E0A8FF", maze: "#A6F7A0", typing: "#B8ECFF", piano: "#FFB3E0",
   kitchen: "#FFD6A8", moving: "#FFE27A", sunshard: "#A8E4FF", emberfall: "#FF9A8A",
   hollow: "#C9A8FF", sneak: "#A9B3D9", movie: "#FF9A8A",
+  sumpop: "#9AF5D0", iceslide: "#B8ECFF",
 };
 export const hasPoster = (slug) => !!POSTERS[slug];
 

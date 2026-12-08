@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ice Slide: a puck sliding across a sheet of ice to a star, a rock in the way (PlayRoom's own drawing) -->
+  <rect x="6" y="12" width="116" height="110" rx="16" fill="#4a90c2"/>
+  <rect x="6" y="6" width="116" height="110" rx="16" fill="#d9f2ff"/>
+  <path d="M6 61h116M45 6v110M84 6v110" stroke="#a9d6f0" stroke-width="3"/>
+  <path d="M18 18l12-6M96 100l14-7M54 96l8-4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <!-- a rock -->
+  <rect x="88" y="14" width="30" height="34" rx="9" fill="#455a64"/>
+  <rect x="88" y="10" width="30" height="32" rx="9" fill="#78909c"/>
+  <path d="M94 18h12" stroke="#b0bec5" stroke-width="4" stroke-linecap="round"/>
+  <!-- the star it is going to -->
+  <path d="M26 70l6.5 13 14.5 2-10.5 10 2.5 14.5L26 102.5 13 109.5 15.5 95 5 85l14.5-2z" fill="#f9a825"/>
+  <path d="M26 74l5 10 11 1.5-8 7.5 2 11L26 99l-10 5 2-11-8-7.5 11-1.5z" fill="#ffeb3b"/>
+  <!-- the puck, sliding in -->
+  <path d="M112 80H74M112 91H82M112 102H76" stroke="#7fc4ea" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="62" cy="96" rx="19" ry="17" fill="#b71c1c"/>
+  <ellipse cx="62" cy="90" rx="19" ry="17" fill="#ef5350"/>
+  <ellipse cx="55" cy="83" rx="7" ry="4.5" fill="#ffcdd2" transform="rotate(-25 55 83)"/>
+</svg>

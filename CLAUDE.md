@@ -217,6 +217,15 @@ There is no test runner. What works:
   friends as ghosts over `storm:pos`; a finger is raycast onto the arena,
   `toSim`) are built the same way: lazy `X.jsx` + `XInner.jsx`, rules
   untouched, `nameTag` from the look kit.
+- **Sum Pop** (slug `sumpop`) and **Ice Slide** (slug `iceslide`) are
+  score-attack puzzles, alone or against each other (no "Play together").
+  Sum Pop (`sumBoard.js`, `SumPop.jsx`): tap tiles that add up to the target;
+  the target is always the sum of tiles on the grid, so there is always an
+  answer; five pops a level. Ice Slide (`iceBoard.js`, `IceSlide.jsx`): a puck
+  slides until a rock or the edge stops it and must come to rest on the star;
+  a level's star is put on a resting place the search can reach, `par` pushes
+  away. `scripts/check-newgames.mjs` checks both sets of rules (a second).
+  Written without being run on a screen.
 - **Sunshard Jump** (slug `sunshard`) is a 3D climb up the Sky Tree —
   all jumping, no attack; a slime is beaten by landing on it (three.js r128,
   loaded when the game opens). `towerWorld.js` builds the tree from the seed

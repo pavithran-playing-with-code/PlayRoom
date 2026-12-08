@@ -3,8 +3,8 @@
 // within a row is still the database's (useGames), and a game no row names
 // (a new one) lands on "More games" so it never goes missing.
 export const SHELVES = [
-  { key: "quick",   title: "⚡ Quick & brainy",     games: ["speedmath", "reaction", "wordrush", "typing", "colors", "numbers"] },
-  { key: "puzzle",  title: "🧩 Puzzles & classics", games: ["mahjong", "memory", "arrows", "pipes", "slide", "blocks", "maze"] },
+  { key: "quick",   title: "⚡ Quick & brainy",     games: ["speedmath", "reaction", "wordrush", "typing", "colors", "numbers", "sumpop"] },
+  { key: "puzzle",  title: "🧩 Puzzles & classics", games: ["mahjong", "memory", "arrows", "pipes", "slide", "blocks", "maze", "iceslide"] },
   { key: "action",  title: "🏁 Racing & action",    games: ["speedway", "dino", "flappy", "racer", "runner", "storm", "sneak", "piano"] },
   { key: "big",     title: "🌋 Big adventures",     games: ["moving", "kitchen", "sunshard", "emberfall", "hollow"] },
 ];

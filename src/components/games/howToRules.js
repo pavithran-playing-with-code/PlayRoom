@@ -163,6 +163,18 @@ export const HOW_TO = {
     steps: ["Take food from the crates. Chop 🥬🍅🧀 on a 🔪 board.", "Grill 🥩 on a stove — take it off before it burns.", "Put everything on a plate and hand it in at SERVE.", "Walk with the stick; tap a counter or press Use."],
     tip: "Together, split the jobs: one chops, one cooks.",
   },
+  sumpop: {
+    name: "Sum Pop",
+    goal: "Pop the numbers that add up to the target.",
+    steps: ["A target is shown at the top: tap numbers that add up to it exactly.", "Tap a number again to take it back.", "Go over the target and you bust: a few points gone, and your streak.", "Five pops and the next level: a bigger grid and bigger sums."],
+    tip: "Start with the biggest number that fits, then fill the gap.",
+  },
+  iceslide: {
+    name: "Ice Slide",
+    goal: "Bring the puck to rest on the star.",
+    steps: ["Swipe (or use the arrows): the puck slides until a rock or the edge stops it.", "It can't stop on its own, so use the rocks to stop where you need to.", "Fewer pushes, more points. The number after the / is the fewest it can be done in.", "Stuck? ↺ Start puts the puck back. Skip costs a few points."],
+    tip: "Work backwards from the star: what would it have to hit to stop there?",
+  },
   moving: {
     name: "Moving Day",
     goal: "Get everything out of the house and into the van.",

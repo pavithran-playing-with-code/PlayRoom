@@ -251,6 +251,20 @@ export function getGame(slug) {
   return GAME_MAP[slug] || null;
 }
 
+// The 3D games are each a piece of code fetched when first opened. Asked for
+// early — as a friend's Watch is tapped, as a room's page learns its game —
+// that piece is here by the time the game is drawn, instead of being fetched
+// after everything else. (The same import as the game's own, so one fetch.)
+const PIECES = {
+  dino: () => import("./DinoDashInner"), storm: () => import("./DodgeStormInner"), flappy: () => import("./FlappyDashInner"),
+  hollow: () => import("./HollowGameInner"), kitchen: () => import("./KitchenRushInner"), maze: () => import("./MazeRunnerInner"),
+  moving: () => import("./MovingDayInner"), racer: () => import("./RoadHopperInner"), sneak: () => import("./ShadowSneakInner"),
+};
+export function preloadGame(slug) {
+  const f = PIECES[slug];
+  if (f) { try { f().catch(() => {}); } catch { /* it loads when the game opens */ } }
+}
+
 export function getGameComponent(slug) {
   return (GAME_MAP[slug] || GAME_MAP.mahjong).Component;
 }

@@ -1,6 +1,6 @@
 // src/utils/lastPlay.js
-// The last match you made — game and settings — kept on this phone only, for
-// the Play page's "Play again" card and the tab bar's ▶. Never sent anywhere.
+// The last match you made — game and settings — kept on this phone only, so the
+// start sheet opens on the settings you used last. Never sent anywhere.
 const KEY = "pr_last_play";
 
 export function readLastPlay() {

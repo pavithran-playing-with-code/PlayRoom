@@ -456,10 +456,11 @@ router.post("/join", verifyToken, async (req, res, next) => {
       "INSERT INTO room_players (room_id, user_id, is_spectator) VALUES (?,?,?)",
       [room.id, req.user.id, asSpectator]
     );
-    await touchRoom(room.id);
-    await answerInvite(room.id, req.user.id);
     push(req, code, "room:players", { code, joined: req.user.id });
     res.json({ success: true, room, as_spectator: !!asSpectator });
+    // Housekeeping nobody is waiting on: it used to be two more trips to the
+    // database before the answer, which a friend tapping Watch sat through.
+    Promise.all([touchRoom(room.id), answerInvite(room.id, req.user.id)]).catch(() => {});
   } catch (err) { next(err); }
 });
 

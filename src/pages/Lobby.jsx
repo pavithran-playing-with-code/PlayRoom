@@ -36,10 +36,8 @@ const CATS = [{ key: "all", icon: "grid", label: "All" },
 const CAT_KEY = "pr_play_cat";
 const savedCat = () => { try { const c = localStorage.getItem(CAT_KEY); return CATS.some((x) => x.key === c) ? c : "all"; } catch { return "all"; } };
 
-const shortLen = (secs) => (secs === 0 ? "♾️" : `${Math.round(secs / 60)} min`);
-
 // The Play tab: friends online at the top (tap one to invite them into
-// whatever you pick), your last match one tap away, then every game as an
+// whatever you pick), then every game as an
 // icon tile, in its group, with a search. Tapping a game slides
 // its settings up from the bottom with Start pinned under your thumb.
 // Joining someone else's room is /rooms.
@@ -212,7 +210,6 @@ export default function Lobby() {
     mode: teams ? "teams" : coop ? "coop" : "free",
   });
 
-  const lastGame = last && GAME_MAP[last.slug];
   const q = searching ? query.trim().toLowerCase() : "";
   const shelf = SHELVES.find((x) => x.key === cat);
   // Searching looks through every game; otherwise the chip decides.
@@ -299,26 +296,6 @@ export default function Lobby() {
             <span><Icon name="globe" size={18} /> <b>{openRooms}</b> open room{openRooms > 1 ? "s" : ""} you can hop into</span>
             <Icon name="arrow" size={18} stroke={2.8} />
           </Link>
-        )}
-
-        {/* Your last match, one tap from playing again with the same settings. */}
-        {lastGame && (
-          <div className="pc-again" style={{ background: lastGame.col }}>
-            <button type="button" className="pc-again-info" onClick={() => openGame(lastGame.slug)}
-              aria-label={`Change settings for ${lastGame.name}`}>
-              <span className={`pc-again-ic${hasPoster(lastGame.slug) ? " poster" : ""}`}><GamePoster icon={lastGame.icon} slug={lastGame.slug} /></span>
-              <span className="pc-again-txt">
-                <small>Play again</small>
-                <b>{lastGame.name}</b>
-              </span>
-              <span className="pc-again-set">
-                {last.maxPlayers === 1 ? <Icon name="user" size={13} stroke={2.8} /> : <><Icon name="people" size={13} stroke={2.8} />{last.maxPlayers}</>}
-                {!lastGame.endless && <> · {last.duration === 0 ? <Icon name="infinity" size={14} stroke={2.8} /> : shortLen(last.duration)}</>}
-              </span>
-            </button>
-            <button type="button" className="press p-coral pc-again-go" disabled={creating}
-              onClick={() => createRoom(last)} aria-label={`Play ${lastGame.name} again`}>{creating ? "…" : <Icon name="play" size={20} />}</button>
-          </div>
         )}
 
         <section className="pc-sec" id="qp-games">

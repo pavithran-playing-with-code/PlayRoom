@@ -1,5 +1,6 @@
 // src/pages/Friends.jsx
 import React, { useState, useEffect, useCallback } from "react";
+import { preloadGame } from "../components/games/registry";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../utils/api";
 import { usePresence, byPresence } from "../utils/PresenceContext";
@@ -108,6 +109,7 @@ export default function Friends() {
     if (!code || watchBusy) return;
     setWatchBusy(friend.id);
     try {
+      preloadGame(friend.playing?.game_slug);          // the game's code, while the room is asked for
       const res = await api.post("/api/rooms/join", { room_code: code });
       const data = await res.json();
       if (data.success) navigate(`/room/${code}?watch=${friend.id}`);
@@ -132,13 +134,14 @@ export default function Friends() {
             ? <Empty icon="🫂" line="No friends yet — go find some people!" />
             : <div className="stack">
                 {friends.map((f) => ({ ...f, online: online(f.id) })).sort(byPresence).map((f) => (
-                  <Row key={f.id}>
+                  <Row key={f.id} wrap>
                     <Avatar emoji={f.avatar} size={48} seed={f.id} online={online(f.id)} />
-                    <Who name={f.username}
+                    <Who wrap name={f.username}
                       sub={f.playing ? <><GameIcon icon={f.playing.game_icon} slug={f.playing.game_slug} /> playing {f.playing.game_name}</>
                         : online(f.id) ? "🟢 online now · ready to play"
                         : presenceOf(f.id)?.last_seen ? presenceLabel(presenceOf(f.id))
                         : `friends since ${new Date(f.friends_since).toLocaleDateString()}`} />
+                    <span className="row" style={{ gap: 8, marginLeft: "auto" }}>
                     {online(f.id) && (
                       <button className="press p-lime sm" onClick={() => startCall(f)}
                         disabled={!!onCall && onCall.members.some((m) => Number(m.id) === Number(f.id))}
@@ -161,6 +164,7 @@ export default function Friends() {
                       }}>
                       {busy[`del-${f.id}`] ? "…" : "Remove"}
                     </button>
+                    </span>
                   </Row>
                 ))}
               </div>
@@ -267,13 +271,15 @@ export default function Friends() {
   );
 }
 
-function Row({ children, tone }) {
-  return <div className="pop row" style={{ padding: "14px 18px", gap: 14, background: tone }}>{children}</div>;
+// `wrap`: what doesn't fit beside the name goes under it (a friend who is
+// online and playing has three buttons: on a phone they sat on top of the name)
+function Row({ children, tone, wrap }) {
+  return <div className="pop row" style={{ padding: "14px 18px", gap: 14, background: tone, ...(wrap ? { flexWrap: "wrap", rowGap: 10 } : null) }}>{children}</div>;
 }
 
-function Who({ name, sub }) {
+function Who({ name, sub, wrap }) {
   return (
-    <span style={{ flex: 1, minWidth: 0 }}>
+    <span style={wrap ? { flex: "1 1 110px", minWidth: 0, overflowWrap: "anywhere" } : { flex: 1, minWidth: 0 }}>
       <span className="display" style={{ display: "block", fontSize: "1.15rem" }}>{name}</span>
       <span className="muted" style={{ fontSize: ".85rem" }}>{sub}</span>
     </span>

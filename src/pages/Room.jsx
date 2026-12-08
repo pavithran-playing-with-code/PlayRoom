@@ -5,7 +5,7 @@ import MovieRoom from "./MovieRoom";
 import { api } from "../utils/api";
 import { useAuth } from "../utils/AuthContext";
 import { useSocket } from "../utils/SocketContext";
-import { getGameComponent, GAME_MAP } from "../components/games/registry";
+import { getGameComponent, GAME_MAP, preloadGame } from "../components/games/registry";
 import { PlayAgainContext } from "../components/games/PlayAgain";
 import { Avatar, Modal } from "../components/ui";
 import { usePresence } from "../utils/PresenceContext";
@@ -176,6 +176,10 @@ function Room() {
       setPolled(true);
     } catch { setPolled(true); /* silent: show what we have */ }
   }, [code]);
+
+  // the game's code, fetched as soon as the room says which game it is
+  const slugNow = room?.game_slug;
+  useEffect(() => { if (slugNow) preloadGame(slugNow); }, [slugNow]);
 
   // Single leave helper — idempotent, used on tab close + explicit Quit/Back.
   const leaveRoom = useCallback(() => {

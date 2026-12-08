@@ -4,6 +4,7 @@
 // last seen. It sits in the navbar and in the in-game header, so it's visible
 // on every screen.
 import React, { useEffect, useRef, useState } from "react";
+import { preloadGame } from "./games/registry";
 import { useNavigate } from "react-router-dom";
 import { usePresence } from "../utils/PresenceContext";
 import { api } from "../utils/api";
@@ -52,6 +53,7 @@ export default function FriendsDock({ max = 3, size = 34 }) {
     if (!code || joining) return;
     setJoining(friend.id);
     try {
+      preloadGame(friend.playing?.game_slug);          // the game's code, while the room is asked for
       const res = await api.post("/api/rooms/join", { room_code: code });
       const data = await res.json();
       if (data.success) {

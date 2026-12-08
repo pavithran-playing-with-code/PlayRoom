@@ -282,6 +282,10 @@ export function createMovingScene(canvas) {
   pooch.scale.setScalar(1.25);
   scene.add(pooch);
   let loadN = 0, drawn = false;
+  // what went into the van, in order (from the "loaded" events), so the van
+  // shows the things themselves — a bed loaded used to turn into a cardboard box
+  const loadKinds = [];
+  let loadWait = 0;
 
   function frame(w, h) {
     renderer.setSize(w, h, false);
@@ -416,13 +420,34 @@ export function createMovingScene(canvas) {
     // the load in the van: a little stack per thing loaded (up to a vanful)
     const shown = Math.min(24, st.loaded || 0);
     while (loadN < shown) {
-      const i = loadN++;
-      const cols = [0xd6a066, 0xc98f5e, 0xe2b06a, 0xb98552];
-      const bx = at(box(0.42, 0.3, 0.42, cols[i % 4], { line: 0.06 }), van.x1 - 0.5 - Math.floor(i / 6) * 0.5, 0.33 + Math.floor((i % 6) / 3) * 0.32, van.y0 + 0.6 + (i % 3) * 0.75);
-      bx.rotation.y = (i * 0.37) % 0.4 - 0.2;
-      load.add(bx);
+      const i = loadN;
+      const k = loadKinds[i];
+      // the count can arrive a moment before the event that says what it was:
+      // wait for it (a phone that joined part-way never hears: a box, then)
+      if (!k && loadWait < 0.6) { loadWait += dt; break; }
+      loadWait = 0; loadN++;
+      const px = van.x1 - 0.5 - Math.floor(i / 6) * 0.5, py = 0.2 + Math.floor((i % 6) / 3) * 0.32, pz = van.y0 + 0.6 + (i % 3) * 0.75;
+      let thing = null;
+      if (k && KINDS[k]) {
+        try {
+          thing = build(k);
+          if (thing.userData.ends) thing.userData.ends.forEach((m) => { m.visible = false; });
+          // made to fit its place in the van: a bed is still a bed, only smaller
+          const size = new THREE.Box3().setFromObject(thing).getSize(new THREE.Vector3());
+          const fit = Math.min(1, 0.95 / Math.max(0.01, size.x, size.z), 0.8 / Math.max(0.01, size.y));
+          thing.scale.setScalar(fit);
+          thing.position.set(px, py, pz);
+          thing.rotation.y = (KINDS[k].big ? Math.PI / 2 : 0) + ((i * 0.37) % 0.4 - 0.2);
+        } catch { thing = null; }
+      }
+      if (!thing) {
+        const cols = [0xd6a066, 0xc98f5e, 0xe2b06a, 0xb98552];
+        thing = at(box(0.42, 0.3, 0.42, cols[i % 4], { line: 0.06 }), px, py + 0.13, pz);
+        thing.rotation.y = (i * 0.37) % 0.4 - 0.2;
+      }
+      load.add(thing);
     }
-    if (shown < loadN) { load.clear(); loadN = 0; }
+    if (shown < loadN) { load.clear(); loadN = 0; loadKinds.length = 0; loadWait = 0; }
     fx.tick(dt);
     // a crash shakes the camera a moment
     camera.position.copy(base);
@@ -437,6 +462,7 @@ export function createMovingScene(canvas) {
   // something happened (from the server's events)
   function event(e) {
     if (e.type === "loaded") {
+      if (e.k) loadKinds.push(e.k);
       fx.burst(e.x, 0.5, e.y, { n: 16 });
       fx.word(`+${e.pts}`, e.x, 1.0, e.y, { color: "#FFC53D", height: 0.5 });
     } else if (e.type === "smash") {

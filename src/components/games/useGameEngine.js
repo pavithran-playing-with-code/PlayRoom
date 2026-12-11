@@ -17,6 +17,7 @@ import { useSocket } from "../../utils/SocketContext";
 import { finalSync } from "./finalSync";
 
 const SYNC_MS = 2000;
+const LIVE_TRUST_MS = 4000;     // a score heard over the socket this recently beats a polled one
 
 function opponentsFrom(list, myId) {
   const out = {};
@@ -84,6 +85,8 @@ export default function useGameEngine({
   const overRef = useRef(false);
   useEffect(() => { overRef.current = gameOver; }, [gameOver]);
 
+  // each opponent's score as last heard over the socket, and when: { id: { score, at } }
+  const liveSeen = useRef({});
   const payload = useCallback(() => ({
     score: live.current.score,
     moves: live.current.moves,
@@ -130,7 +133,15 @@ export default function useGameEngine({
         if (alive && data.success) {
           if (data.status === "abandoned") { setClosed(true); setGameOver(true); }
           else if (data.status === "finished") setGameOver(true);
-          setOpponents(opponentsFrom(data.players, myId));
+          // A number that came over the socket a moment ago is newer than
+          // this answer (which is what the database held when it was asked):
+          // keep it, or the score at the top steps back and then forward again.
+          const fresh = opponentsFrom(data.players, myId), now = Date.now();
+          for (const id of Object.keys(fresh)) {
+            const L = liveSeen.current[id];
+            if (L && now - L.at < LIVE_TRUST_MS) fresh[id] = { ...fresh[id], score: L.score };
+          }
+          setOpponents(fresh);
         }
       } catch { /* network blip: the next round retries */ }
       if (alive) timer = setTimeout(loop, SYNC_MS);
@@ -150,12 +161,19 @@ export default function useGameEngine({
   // useSocket() hands back { socket, connected } — destructure it. Taking the
   // context object itself passes the truthiness guard below and then throws
   // "socket.on is not a function" the moment a match starts.
+  //
+  // And faster still: every player's phone says its score to the room the
+  // moment it changes (room:live, below — it was only read by people
+  // watching). The top of the screen listens to that too, so a friend's
+  // points move as they score them, not up to two seconds later at their next
+  // save. That lag is what read as "the points at the top aren't right".
   const { socket } = useSocket() || {};
   useEffect(() => {
     if (!socket || !isOnline || !roomCode) return undefined;
     const onScore = (p) => {
       const id = Number(p?.user_id);
       if (!Number.isFinite(id) || id === myId) return;
+      liveSeen.current[id] = { score: Number(p.score) || 0, at: Date.now() };
       setOpponents((prev) => {
         const had = prev[id];
         if (!had) return prev;                    // not a seat we're showing
@@ -165,7 +183,8 @@ export default function useGameEngine({
       });
     };
     socket.on("room:score", onScore);
-    return () => socket.off("room:score", onScore);
+    socket.on("room:live", onScore);
+    return () => { socket.off("room:score", onScore); socket.off("room:live", onScore); };
   }, [socket, isOnline, roomCode, myId]);
 
   // ── The moment the match ends, push the final numbers once ──

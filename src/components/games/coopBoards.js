@@ -16,11 +16,12 @@
 // been cleared — the match is a win for the team once it reaches GOAL.
 import { buildCards, deckSeed } from "./memoryDeck.js";
 import { deal, isFree, findPair, reshuffle, TOTAL_PAIRS as MJ_PAIRS } from "./mahjongBoard.js";
+import { makeBoard as makePipes, currentMasks, flow, isSolved } from "./pipesBoard.js";
 import { seededRand } from "./seededRand.js";
 
 // Boards to clear together for the match to count as a win. Must match
 // COOP_GOAL in config/matchResult.js (check-coop proves it).
-export const GOAL = { memory: 1, mahjong: 1 };
+export const GOAL = { memory: 1, mahjong: 1, pipes: 3 };
 
 const blank = (b) => ({ b, score: 0, boards: 0, by: {}, ev: [], done: null });
 // a little show for the phones to play once: { id, k, u, … }
@@ -153,6 +154,42 @@ export function mahjongRules(seed, types) {
     return s;
   }
   return { init, rules };
+}
+
+// ── Pipes ────────────────────────────────────────────────────────────────────
+// One garden for all of you: anyone turns any pipe, and everyone sees it
+// turn. A point for each pipe the water reaches for the first time on a
+// board, and a bonus when they're all joined. Two people turning the same
+// pipe at the same moment: both turns count, in the order the server gave
+// them — so it ends up the same on every phone.
+export const solveBonus = (n) => 20 + 2 * n;
+
+export function pipesRules(seed) {
+  const boards = new Map();
+  const board = (lv) => { if (!boards.has(lv)) boards.set(lv, makePipes(seed, lv)); return boards.get(lv); };
+  const init = { ...blank(1), turns: board(1).solution.map(() => 0), best: 1 };
+  function rules(st, { u, a, c }) {
+    if (!a || a.t !== "turn" || a.b !== st.b) return st;
+    const bd = board(st.b), i = int(a.i);
+    if (!(i >= 0 && i < bd.n)) return st;
+    const s = { ...st, turns: st.turns.map((t, x) => (x === i ? t + (a.d < 0 ? -1 : 1) : t)) };
+    credit(s, u);
+    said(s, c, { k: "turn", u, i });
+    const masks = currentMasks(bd, s.turns);
+    const wet = flow(masks, bd.cols, bd.rows, bd.source).size;
+    if (wet > s.best) { s.score += wet - s.best; s.best = wet; }
+    if (isSolved(masks, bd.cols, bd.rows, bd.source)) {
+      s.score += solveBonus(bd.n);
+      s.boards += 1;
+      s.done = { b: s.b, turns: s.turns };
+      said(s, c, { k: "clear", u, b: s.b, bonus: solveBonus(bd.n) });
+      s.b += 1;
+      s.turns = board(s.b).solution.map(() => 0);
+      s.best = 1;
+    }
+    return s;
+  }
+  return { init, rules, board };
 }
 
 // ── Word Rush ────────────────────────────────────────────────────────────────

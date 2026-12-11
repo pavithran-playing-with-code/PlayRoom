@@ -125,6 +125,9 @@ const ALL = [
     slug: "pipes", name: "Pipes", icon: "🚰",
     blurb: "Turn the pipes until every one joins up to the source. No loose ends!",
     minPlayers: 1, maxPlayers: 8, tag: "Puzzle", col: "var(--pipe)",
+    coopMax: 4,
+    coopLabel: "one garden — join the pipes together",
+    coopNote: "One board for all of you: a pipe anyone turns, turns on everyone's phone. Water 3 gardens together to win.",
     Component: Pipes,
   },
   {

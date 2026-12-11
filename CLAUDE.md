@@ -156,10 +156,11 @@ There is no test runner. What works:
   (`scripts/check-runner.mjs`, `scripts/check-speedway.mjs`, `scripts/check-piano.mjs`,
   `scripts/check-mahjong.mjs`, `scripts/check-maze.mjs`).
 - **Played alone or against each other only** (no "Play together"): Dino
-  Dash, Flappy Dash, Rail Runner, Maze Runner, Number Rush and Pipes, like
+  Dash, Flappy Dash, Rail Runner, Maze Runner and Number Rush, like
   the other score-attack games. Their co-op modes were removed (2026-11):
-  an old co-op room of one is ranked on the scores.
-- **Memory and Mahjong together** share one board through
+  an old co-op room of one is ranked on the scores. (Pipes was removed with
+  them and put back in 2026-12: the user asked for it.)
+- **Memory, Mahjong and Pipes together** share one board through
   a move log: `config/coopBoard.js` numbers every move (`cb:act`) and keeps
   the room's list; each phone plays the list through the rules in
   `src/components/games/coopBoards.js` (`coopLog.js`, `useCoopBoard.js`), its
@@ -167,7 +168,9 @@ There is no test runner. What works:
   Rules must be pure — no clock, no `Math.random`, never mutate the state.
   `scripts/check-coop.mjs` proves crossed moves from three phones converge.
   A side wins by reaching `COOP_GOAL` in `config/matchResult.js`. Word Rush
-  together uses the same log (who has which word).
+  together uses the same log (who has which word). Pipes together
+  (`pipesRules`): one garden, anyone turns any pipe, a friend's turn is
+  ringed in their colour; three gardens watered is the win.
 - **The together games run on the server** — Kitchen Rush, Moving Day:
   `config/togetherWorld.js` keeps a world per side (one each,
   per team, or one for a co-op room) on the rules in

@@ -1,4 +1,4 @@
-// scripts/check-coop.mjs — the together boards (Memory, Mahjong, Word Rush),
+// scripts/check-coop.mjs — the together boards (Memory, Mahjong, Pipes, Word Rush),
 // without React, a browser or a server.
 //   node scripts/check-coop.mjs
 //
@@ -7,7 +7,7 @@
 // late the server's answers come back.
 import { createRequire } from "module";
 import { newLog, take, propose, view, differs, restart } from "../src/components/games/coopLog.js";
-import { GOAL, memoryRules, mahjongRules, wordRules, wordGoal, MEM_PAIR, MJ_MISS } from "../src/components/games/coopBoards.js";
+import { GOAL, memoryRules, mahjongRules, pipesRules, solveBonus, wordRules, wordGoal, MEM_PAIR, MJ_MISS } from "../src/components/games/coopBoards.js";
 import { buildCards, deckSeed, memLevel, TOTAL_PAIRS } from "../src/components/games/memoryDeck.js";
 import { isFree, findPair, SLOTS } from "../src/components/games/mahjongBoard.js";
 
@@ -186,7 +186,7 @@ fuzz("mahjong", mahjongRules(SEED, TYPES), (s, rand) => {
   check("result: short of the goal, all lose — not a draw", r2.get(1) === "loss" && r2.get(2) === "loss");
   // games that are no longer played together: a co-op room left over from
   // before is ranked like any other, on the scores
-  for (const slug of ["dino", "flappy", "runner", "maze", "numbers", "pipes"]) {
+  for (const slug of ["dino", "flappy", "runner", "maze", "numbers"]) {
     const r = resultsFor(room(slug), [{ user_id: 1, score: 300, pairs_matched: 9 }, { user_id: 2, score: 100, pairs_matched: 9 }]);
     check(`result: an old together room of ${slug} is ranked on the scores`, r.get(1) === "win" && r.get(2) === "loss");
   }
@@ -220,6 +220,30 @@ fuzz("mahjong", mahjongRules(SEED, TYPES), (s, rand) => {
   const room = (slug, secs) => ({ mode: "coop", game_slug: slug, duration_seconds: secs });
   const ww = resultsFor(room("wordrush", 120), [{ user_id: 1, score: 1, pairs_matched: wordGoal(120, 2) }, { user_id: 2, score: 1, pairs_matched: wordGoal(120, 2) }]);
   check("result: Word Rush together wins on words solved", ww.get(1) === "win" && ww.get(2) === "win");
+}
+
+// ── Pipes ───────────────────────────────────────────────────────────────
+{
+  const R = pipesRules(SEED), bd = R.board(1);
+  let s = freeze(R.init);
+  check("pipes: a turn on another board does nothing", play(R, s, 1, { t: "turn", b: 2, i: 0, d: 1 }) === s);
+  check("pipes: a turn off the board does nothing", play(R, s, 1, { t: "turn", b: 1, i: 999, d: 1 }) === s);
+  const one = freeze(play(R, s, 1, { t: "turn", b: 1, i: 0, d: 1 }));
+  check("pipes: a turn turns that pipe for the side, and counts for who made it", one.turns[0] === 1 && one.by["1"] === 1);
+  check("pipes: turned back again it is as it was", play(R, one, 2, { t: "turn", b: 1, i: 0, d: -1 }).turns[0] === 0);
+  // two people, taking turns, set every pipe the way it was made
+  let u = 1;
+  for (let i = 0; i < bd.n && s.b === 1; i++) {
+    const need = (4 - (bd.start[i] % 4)) % 4;
+    for (let k = 0; k < need && s.b === 1; k++) { s = freeze(play(R, s, u, { t: "turn", b: 1, i, d: 1 })); u = 3 - u; }
+  }
+  check("pipes: every pipe joined clears the board for the side, with its bonus", s.boards === 1 && s.b === 2 && s.score >= solveBonus(bd.n) && s.done && s.done.b === 1);
+  check("pipes: the next board starts untouched", s.turns.length === R.board(2).n && s.turns.every((t) => t === 0) && s.best === 1);
+  fuzz("pipes", R, (st, rand) => ({ t: "turn", b: st.b, i: Math.floor(rand() * R.board(st.b).n), d: rand() < 0.8 ? 1 : -1 }), 600);
+  const room = { mode: "coop", game_slug: "pipes", duration_seconds: 120 };
+  const win = resultsFor(room, [{ user_id: 1, score: 1, pairs_matched: GOAL.pipes }, { user_id: 2, score: 1, pairs_matched: GOAL.pipes }]);
+  const lose = resultsFor(room, [{ user_id: 1, score: 1, pairs_matched: GOAL.pipes - 1 }, { user_id: 2, score: 1, pairs_matched: GOAL.pipes - 1 }]);
+  check("result: Pipes together wins on gardens watered, and not one short", win.get(1) === "win" && win.get(2) === "win" && lose.get(1) !== "win");
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASS");

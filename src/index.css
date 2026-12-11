@@ -1132,6 +1132,8 @@ input::-ms-reveal,input::-ms-clear{display:none}
   background:#FFFBF0;box-shadow:0 5px 0 var(--ink);transition:background .2s;
   touch-action:none;user-select:none;-webkit-user-select:none}
 .mz-frame.done{background:var(--lime)}
+.pp-touch{pointer-events:none;animation:ppTouch .6s ease-out forwards}
+@keyframes ppTouch{0%{opacity:1}70%{opacity:.9}100%{opacity:0}}
 .mz-canvas{display:block;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);touch-action:none}
 .mz-grid{position:relative}
 .mz-cell{position:absolute;border-style:solid;border-color:var(--ink);border-width:0;

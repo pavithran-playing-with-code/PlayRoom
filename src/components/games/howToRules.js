@@ -70,7 +70,7 @@ export const HOW_TO = {
   pipes: {
     name: "Pipes",
     goal: "Connect every pipe to the water.",
-    steps: ["Tap a tile to turn its pipe.", "Pipes joined to the source fill with water.", "Join them all with no loose ends to clear the board."],
+    steps: ["Tap a tile to turn its pipe.", "Pipes joined to the source fill with water.", "Join them all with no loose ends to clear the board.", "Together: one board for all of you — a pipe anyone turns, turns for everyone. Water 3 gardens to win."],
     tip: "Start from the corners and edges — they can only turn so many ways.",
   },
   flappy: {

@@ -7,11 +7,21 @@
 // points when the clock stops wins.
 //
 // Board rules live in pipesBoard.js. This file is taps, scoring and drawing.
+//
+// Together (a team room) it's one garden for the whole side: anyone turns
+// any pipe, everyone sees it turn, and a pipe a friend turns is ringed in
+// their colour for a moment. The rules are coopBoards.js (pipesRules); the
+// turns go through the server in one order (useCoopBoard), so every phone
+// shows the same board. (This mode was taken out in November 2026 and put
+// back in December: the user asked for it.)
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import GameFrame from "./GameFrame";
 import GameOver from "./GameOver";
 import useGameEngine from "./useGameEngine";
 import useSpectate from "./useSpectate";
+import useCoopBoard, { useShows } from "./useCoopBoard";
+import { pipesRules, GOAL } from "./coopBoards";
+import { team } from "./coopTeam";
 import { DIRS, makeBoard, currentMasks, flow, isSolved, openings } from "./pipesBoard";
 
 const INK = "#2E2140";
@@ -23,6 +33,7 @@ const PIPE = 28;               // pipe width
 const WALL = 6;                // outline thickness on each side
 const solveBonus = (n) => 20 + 2 * n;
 const CLEARED_MS = 900;        // a solved board, full of water, before the next
+const TOUCH_MS = 600;          // together: how long a friend's turn stays ringed
 
 // Arm end points from a tile's centre, in the order of DIRS (N, E, S, W).
 const ARM = [[0, -50], [50, 0], [0, 50], [-50, 0]];
@@ -92,7 +103,9 @@ function PipeTile({ mask, deg, x, y, wet, isSource, i, bloomAll }) {
 export default function Pipes(props) {
   const { roomCode, seed, players, currentUser, onGameEnd, durationSeconds = 120,
     startedAt, serverNow, isSpectator = false, spectatorWatching = null,
-    spectatorState = null } = props;
+    spectatorState = null, mode } = props;
+  const coop = mode === "coop" && !!roomCode;
+  const myId = Number(currentUser?.id);
 
   const [level, setLevel] = useState(1);
   const board = useMemo(() => makeBoard(seed, level), [seed, level]);
@@ -115,8 +128,20 @@ export default function Pipes(props) {
     },
   });
 
+  // together: one board for the side
+  const R = useMemo(() => pipesRules(seed), [seed]);
+  const cb = useCoopBoard({ on: coop, roomCode, isSpectator, myId, rules: R.rules, init: R.init });
+  const T = useMemo(() => team(players, myId), [players, myId]);
+  const agreedRef = useRef(cb.agreed);
+  agreedRef.current = cb.agreed;
+  const soloState = spectate.extraState;
+
   const eng = useGameEngine({ roomCode, players, currentUser, durationSeconds, startedAt, serverNow, isSpectator, onGameEnd,
-    extraState: spectate.extraState });
+    extraState: coop ? () => ({ pairs_matched: agreedRef.current.boards }) : soloState });
+
+  // together: the side's score is everybody's
+  const { setScore } = eng;
+  useEffect(() => { if (coop && !isSpectator && cb.ready) setScore(cb.agreed.score); }, [coop, isSpectator, cb.ready, cb.agreed.score, setScore]);
 
   const timers = useRef([]);
   const uid = useRef(0);
@@ -132,8 +157,38 @@ export default function Pipes(props) {
     later(() => setMsg((m) => (uid.current === n ? null : m)), 1200);
   }
 
+  // together: a solved garden stays a moment, in bloom; a friend's turn is
+  // ringed in their colour
+  const v = cb.view;
+  const [cleared, setCleared] = useState(null);     // { b, turns }
+  const [touches, setTouches] = useState({});       // cell → { col, n }
+  useShows(cb.ready, v.ev, (e) => {
+    if (e.k === "turn" && e.u !== myId) {
+      const n = ++uid.current;
+      setTouches((t) => ({ ...t, [e.i]: { col: T.colourOf(e.u), n } }));
+      later(() => setTouches((t) => {
+        if (!t[e.i] || t[e.i].n !== n) return t;
+        const x = { ...t };
+        delete x[e.i];
+        return x;
+      }), TOUCH_MS);
+    } else if (e.k === "clear") {
+      const n = ++uid.current;
+      setCleared({ b: e.b, turns: v.done ? v.done.turns : [], n });
+      setTouches({});
+      later(() => setCleared((x) => (x && x.n === n ? null : x)), CLEARED_MS);
+      say(`🌼 Watered together! +${e.bonus}`, "success");
+    }
+  });
+
   function turn(cell, by) {
     if (eng.gameOver || isSpectator) return;
+    if (coop) {
+      if (cleared) return;
+      cb.send({ t: "turn", b: v.b, i: cell, d: by });
+      eng.addMove();
+      return;
+    }
     const s = live.current;
     if (s.busy) return;
     s.turns = s.turns.map((t, i) => (i === cell ? t + by : t));
@@ -165,12 +220,24 @@ export default function Pipes(props) {
     }
   }
 
-  const masks = currentMasks(board, turns);
-  const wetSet = flow(masks, board.cols, board.rows, board.source);
+  // What to draw: together, the side's board (or the one just watered)
+  const showLevel = coop ? (cleared ? cleared.b : v.b) : level;
+  const shownBoard = coop ? R.board(showLevel) : board;
+  const shownTurns = coop ? (cleared ? cleared.turns : v.turns) : turns;
+  const shownSolved = coop ? !!cleared : solved;
+  const masks = currentMasks(shownBoard, shownTurns);
+  const wetSet = flow(masks, shownBoard.cols, shownBoard.rows, shownBoard.source);
 
-  const oppList = Object.values(eng.opponents);
+  // a team plays as one: its points only, not each player's
+  const oppList = coop ? [] : Object.values(eng.opponents);
   const specScore = spectatorWatching?.score ?? 0;
-  const stats = isSpectator
+  const stats = coop
+    ? [
+        { label: "Team", value: v.score.toLocaleString() },
+        { label: "Watered", value: `${wetSet.size}/${shownBoard.n}` },
+        { label: "Goal", value: v.boards >= GOAL.pipes ? "✓" : `${v.boards}/${GOAL.pipes}` },
+      ]
+    : isSpectator
     ? [{ label: "Score", value: Number(specScore).toLocaleString() }]
     : [
         { label: "Score", value: eng.score.toLocaleString() },
@@ -182,8 +249,8 @@ export default function Pipes(props) {
     <>
       <GameFrame
         gameName="Pipes" badge="🚰 PIPES"
-        isSpectator={isSpectator} spectatorName={spectatorWatching?.username}
-        stats={stats}
+        isSpectator={isSpectator} spectatorName={coop ? "the team" : spectatorWatching?.username}
+        stats={coop && isSpectator ? [stats[0], stats[stats.length - 1]] : stats}
         timer={{ value: eng.timeLeft, max: durationSeconds }}
         opponents={oppList}
         teams={eng.teams}
@@ -191,31 +258,37 @@ export default function Pipes(props) {
         onQuit={eng.endMatch}
       >
         {({ w, h }) => {
-          const { cols, rows } = board;
+          const { cols, rows } = shownBoard;
           const hint = 30, frame = 26;
           const cell = Math.floor(Math.max(28, Math.min(96, (w - frame) / cols, (h - hint - frame - 6) / rows)));
           return (
             <div style={{ textAlign: "center" }}>
-              <div className={`pp-frame${solved ? " done" : ""}`} style={{ width: cols * cell + frame }}>
+              <div className={`pp-frame${shownSolved ? " done" : ""}`} style={{ width: cols * cell + frame }}>
                 <svg className="pp-board" viewBox={`0 0 ${cols * TILE} ${rows * TILE}`}
                   style={{ width: cols * cell, height: rows * cell }}
-                  role="img" aria-label={`Pipes board ${level}: ${wetSet.size} of ${board.n} pipes connected`}>
+                  role="img" aria-label={`Pipes board ${showLevel}: ${wetSet.size} of ${shownBoard.n} pipes connected`}>
                   {/* the lawn */}
-                  {board.solution.map((_, i) => {
+                  {shownBoard.solution.map((_, i) => {
                     const x = i % cols, y = (i - x) / cols;
                     return <rect key={`g${i}`} x={x * TILE} y={y * TILE} width={TILE} height={TILE} fill={(x + y) % 2 ? "#A8DD7A" : "#9AD46C"} />;
                   })}
-                  {board.solution.map((m, i) => {
+                  {shownBoard.solution.map((m, i) => {
                     const x = i % cols, y = (i - x) / cols;
                     return (
-                      <PipeTile key={`${level}-${i}`} mask={m} deg={(board.start[i] + (turns[i] || 0)) * 90}
-                        x={x} y={y} wet={wetSet.has(i)} isSource={i === board.source} i={i} bloomAll={solved} />
+                      <PipeTile key={`${showLevel}-${i}`} mask={m} deg={(shownBoard.start[i] + (shownTurns[i] || 0)) * 90}
+                        x={x} y={y} wet={wetSet.has(i)} isSource={i === shownBoard.source} i={i} bloomAll={shownSolved} />
                     );
                   })}
-                  {board.solution.map((_, i) => {
+                  {/* together: a pipe a friend just turned, ringed in their colour */}
+                  {coop && Object.entries(touches).map(([i, t]) => {
+                    const x = Number(i) % cols, y = (Number(i) - x) / cols;
+                    return <rect key={`touch${i}`} className="pp-touch" x={x * TILE + 5} y={y * TILE + 5} width={TILE - 10} height={TILE - 10}
+                      rx={18} fill="none" stroke={t.col} strokeWidth={9} />;
+                  })}
+                  {shownBoard.solution.map((_, i) => {
                     const x = i % cols, y = (i - x) / cols;
                     return (
-                      <rect key={`hit${level}-${i}`} data-cell={i} x={x * TILE} y={y * TILE} width={TILE} height={TILE}
+                      <rect key={`hit${showLevel}-${i}`} data-cell={i} x={x * TILE} y={y * TILE} width={TILE} height={TILE}
                         fill="transparent" className="pp-hit"
                         onClick={() => turn(i, 1)}
                         onContextMenu={(e) => { e.preventDefault(); turn(i, -1); }} />
@@ -223,13 +296,16 @@ export default function Pipes(props) {
                   })}
                 </svg>
               </div>
-              <div className="muted pp-help">Tap to turn a pipe · get water from the tank to every flower pot</div>
+              <div className="muted pp-help">{coop ? "One garden for all of you · a pipe anyone turns, turns for everyone" : "Tap to turn a pipe · get water from the tank to every flower pot"}</div>
             </div>
           );
         }}
       </GameFrame>
 
-      {eng.gameOver && !isSpectator && <GameOver eng={eng} me={currentUser} extra={`Boards cleared: ${level - 1}`} />}
+      {eng.gameOver && !isSpectator && (coop
+        ? <GameOver eng={eng} me={currentUser} extra={`Gardens watered: ${cb.agreed.boards}`}
+            together={{ reached: cb.agreed.boards >= GOAL.pipes, goal: `water ${GOAL.pipes} gardens`, unit: "turns", mates: T.all(cb.agreed.by) }} />
+        : <GameOver eng={eng} me={currentUser} extra={`Boards cleared: ${level - 1}`} />)}
     </>
   );
 }

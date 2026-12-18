@@ -9,6 +9,7 @@ import { api } from "../utils/api";
 import { useSocket } from "../utils/SocketContext";
 import { usePresence } from "../utils/PresenceContext";
 import { Avatar } from "./ui";
+import { syncPush } from "../utils/push";
 
 // How long each kind stays up (ms). Requests and invites also wait on the Friends page.
 const LIFETIME = { request: 20000, invite: 25000, info: 5000, online: 4000 };
@@ -20,6 +21,8 @@ export default function Notifier() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // signed in, with call notifications already on for this phone: the server hears it's this account's
+  useEffect(() => { syncPush(); }, []);
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(null);
   const seq = useRef(0);

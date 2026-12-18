@@ -1,6 +1,7 @@
 // src/pages/Friends.jsx
 import React, { useState, useEffect, useCallback } from "react";
 import { preloadGame } from "../components/games/registry";
+import { useCallAlerts, CallAlertsCard, MuteMenu } from "../components/CallAlerts";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../utils/api";
 import { usePresence, byPresence } from "../utils/PresenceContext";
@@ -17,6 +18,7 @@ export default function Friends() {
 
   const [tab, setTab] = useState("friends");
   const [watchBusy, setWatchBusy] = useState(null);
+  const [muteFor, setMuteFor] = useState(null);       // the friend whose mute choices are open
   const [friends, setFriends] = useState([]);
   const [incoming, setIncoming] = useState([]);
   const [outgoing, setOutgoing] = useState([]);
@@ -118,6 +120,9 @@ export default function Friends() {
     finally { setWatchBusy(null); }
   }
 
+  // calls when PlayRoom is closed, and muting them (CallAlerts.jsx)
+  const alerts = useCallAlerts(toast);
+
   return (
     <div className="wrap">
       <div style={{ maxWidth: 820, margin: "0 auto" }}>
@@ -129,6 +134,7 @@ export default function Friends() {
         <Tabs tabs={tabs} value={tab} onChange={setTab} />
         <div style={{ height: 26 }} />
 
+        {tab === "friends" && <CallAlertsCard A={alerts} />}
         {tab === "friends" && (
           friends.length === 0
             ? <Empty icon="🫂" line="No friends yet — go find some people!" />
@@ -142,13 +148,17 @@ export default function Friends() {
                         : presenceOf(f.id)?.last_seen ? presenceLabel(presenceOf(f.id))
                         : `friends since ${new Date(f.friends_since).toLocaleDateString()}`} />
                     <span className="row" style={{ gap: 8, marginLeft: "auto" }}>
-                    {online(f.id) && (
-                      <button className="press p-lime sm" onClick={() => startCall(f)}
-                        disabled={!!onCall && onCall.members.some((m) => Number(m.id) === Number(f.id))}
-                        aria-label={`Video call ${f.username}`}>
-                        📞
-                      </button>
-                    )}
+                    {/* a friend who isn't in the app is rung by notification, if their phone has them on */}
+                    <button className="press p-lime sm" onClick={() => startCall(f)}
+                      disabled={!!onCall && onCall.members.some((m) => Number(m.id) === Number(f.id))}
+                      aria-label={`Video call ${f.username}`}>
+                      📞
+                    </button>
+                    <button className="press p-white sm" onClick={() => setMuteFor(muteFor === f.id ? null : f.id)}
+                      aria-expanded={muteFor === f.id}
+                      aria-label={alerts.mutedOf(f.id) ? `Calls from ${f.username} are muted` : `Mute calls from ${f.username}`}>
+                      {alerts.mutedOf(f.id) ? "🔕" : "🔔"}
+                    </button>
                     {f.playing && (
                       <button className="press p-sun sm" disabled={watchBusy === f.id}
                         onClick={() => watch(f)}
@@ -165,6 +175,7 @@ export default function Friends() {
                       {busy[`del-${f.id}`] ? "…" : "Remove"}
                     </button>
                     </span>
+                    {muteFor === f.id && <MuteMenu A={alerts} friend={f} onDone={() => setMuteFor(null)} />}
                   </Row>
                 ))}
               </div>

@@ -7,6 +7,7 @@
 // browser — see CLAUDE.md, "Video calls".
 process.env.CALL_RING_MS = "150";
 process.env.CALL_GRACE_MS = "150";
+process.env.CALL_PUSH_RING_MS = "150";
 // a pretend Cloudflare: TURN credentials, counted, so we see they're cached
 process.env.CF_TURN_KEY_ID = "test-key";
 process.env.CF_TURN_KEY_TOKEN = "test-token";
@@ -250,6 +251,47 @@ const check = (name, ok, extra = "") => { if (!ok) fails++; console.log(`${ok ? 
     check("...down to one, it carries on", P.got("call:ended").length === 0 && calls._calls.has("r-ABCD"));
     await P.send("call:leave", { callId: "r-ABCD" });
     check("...the last one out ends it", !calls._calls.has("r-ABCD"));
+  }
+  // ── a friend who isn't in the app: rung by notification; and muting ──
+  {
+    const sent = [];                                 // [uid, payload]
+    const HAS = new Set([32]), MUTED = new Set();    // 32 has notifications on; MUTED: "callee<caller"
+    calls._push = {
+      ready: () => true,
+      has: async (u) => HAS.has(Number(u)),
+      muted: async (u, from) => MUTED.has(`${u}<${from}`),
+      sendTo: async (u, payload) => { sent.push([Number(u), payload]); return 1; },
+    };
+    FRIENDS[31] = [32, 33]; FRIENDS[32] = [31]; FRIENDS[33] = [31];
+    ONLINE.add(31); ONLINE.delete(32); ONLINE.delete(33);
+    const A = connect(31);
+    check("offline, no notifications on: told so", (await A.send("call:start", { to: 33 })).why === "offline-nopush");
+    const r = await A.send("call:start", { to: 32 });
+    check("offline, notifications on: it rings them by notification", r.ok && r.via === "push" && sent.length === 1 && sent[0][0] === 32 && sent[0][1].kind === "call" && sent[0][1].name === "u31");
+    // they open the app from the notification: their phone asks, and hears about the call still ringing
+    ONLINE.add(32);
+    const B = connect(32);
+    await B.send("call:mine");
+    check("...the app opened from it is told about the call", B.got("call:ring").some((m) => m.callId === r.callId && m.from.id === 31));
+    const ok = await B.send("call:accept", { callId: r.callId });
+    check("...and can answer it — no \"missed call\" then", ok.ok && ok.members.length === 2 && sent.length === 1);
+    await A.send("call:leave", { callId: r.callId });
+    // not answered: "Missed call" takes the notification's place
+    ONLINE.delete(32); B.drop(); sent.length = 0;
+    const r2 = await A.send("call:start", { to: 32 });
+    await A.send("call:leave", { callId: r2.callId });              // the caller gives up
+    check("the caller gives up: \"missed call\" goes to their phone", sent.some(([u, x]) => u === 32 && x.kind === "call-end" && x.name === "u31"));
+    // muted: not rung, no notification, and the caller isn't told
+    sent.length = 0; MUTED.add("32<31");
+    check("muted and offline: just \"offline\", no notification", (await A.send("call:start", { to: 32 })).why === "offline" && sent.length === 0);
+    ONLINE.add(32);
+    const B3 = connect(32);
+    const r3 = await A.send("call:start", { to: 32 });
+    check("muted and in the app: the caller rings, they hear nothing", r3.ok && B3.got("call:ring").length === 0 && sent.length === 0);
+    await B3.send("call:mine");
+    check("...not even when their phone asks", B3.got("call:ring").length === 0);
+    await sleep(260);
+    check("...and it ends as \"no answer\"", A.got("call:ended").some((m) => m.callId === r3.callId && m.reason === "no-answer"));
   }
   console.log(fails ? `\n${fails} FAILED` : "\nall passed");
   process.exit(fails ? 1 : 0);

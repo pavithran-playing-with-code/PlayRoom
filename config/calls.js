@@ -14,6 +14,17 @@
 // the last one leaves. While it has anyone, the room is kept fresh, so it
 // stays on the open-rooms list and the sweep leaves it alone through a film.
 //
+// A friend who isn't in the app can still be rung, if a phone of theirs has
+// call notifications on (config/push.js): the call starts, a notification
+// goes to their phone, and it rings for PUSH_RING_MS instead of RING_MS —
+// opening the app takes a moment. When they open it, their phone asks
+// (call:mine) and is told about the call still ringing. A call that stops
+// ringing unanswered leaves "Missed call" in place of the notification.
+//
+// Muted (they muted this caller, or everybody: call_mutes): they are not
+// rung and get no notification. The caller isn't told — it rings and then
+// says "No answer", as if they hadn't picked up.
+//
 // Otherwise only accepted friends can be called. The sender of everything is their
 // verified token, never the payload. Calls live in memory: a restart ends
 // them, and the phones see the socket drop and hang up.
@@ -23,12 +34,15 @@
 // (call:rejoin) before the others are told they left.
 const presence = require("./presence");
 const db = require("./db");
+const push = require("./push");
 const { step: watchStep } = require("./callWatch");
 
 const MAX = 4;
 const CHAT_MAX = 500;
 // (overridable so scripts/check-calls.js doesn't wait half a minute)
 const RING_MS = Number(process.env.CALL_RING_MS) || 35000;
+// rung by notification: longer, the app has to be opened first
+const PUSH_RING_MS = Number(process.env.CALL_PUSH_RING_MS) || 55000;
 // Two minutes: long enough for a phone call to come in and be answered —
 // the phone takes the mic, the browser may pause PlayRoom and drop its
 // socket — without the PlayRoom call ending under you ("on hold" meanwhile).
@@ -124,12 +138,16 @@ function attach(io) {
     for (const id of c.members.keys()) tellMine(id);
   };
 
-  function stopRinging(c, uid) {
+  // why: "answered" (they took it, or said no) or "missed" (it rang out, or the caller gave up)
+  function stopRinging(c, uid, why = "missed") {
     const inv = c.invited.get(uid);
     if (!inv) return;
     clearTimeout(inv.timer);
     c.invited.delete(uid);
     io.to(userChannel(uid)).emit("call:ring-stop", { callId: c.id });
+    // rung by notification and never answered: "Missed call" takes the notification's place
+    // (only then: a push has to show something, so there's none just to take one down)
+    if (inv.pushed && why === "missed") module.exports._push.sendTo(uid, { kind: "call-end", callId: c.id, name: inv.name }, { ttl: 6 * 3600 }).catch(() => {});
   }
   function end(c, reason) {
     for (const uid of [...c.invited.keys()]) stopRinging(c, uid);
@@ -177,7 +195,14 @@ function attach(io) {
       let friends;
       try { friends = await presence.friendIdsOf(uid); } catch { return reply({ ok: false, why: "error" }); }
       if (!friends.includes(to)) return reply({ ok: false, why: "not-friends" });
-      if (!presence.isOnline(to)) return reply({ ok: false, why: "offline" });
+      const P = module.exports._push;
+      const online = presence.isOnline(to);
+      let quiet = false, viaPush = false;
+      try {
+        quiet = await P.muted(to, uid);                               // they've muted calls from me, or from everybody
+        viaPush = !online && !quiet && await P.has(to);               // not in the app, but a phone of theirs takes notifications
+      } catch { quiet = false; viaPush = false; }
+      if (!online && !viaPush) return reply({ ok: false, why: quiet || !P.ready() ? "offline" : "offline-nopush" });
       let c = calls.get(inCall.get(uid));
       if (c && !c.members.has(uid)) c = null;
       // In a call on another device: that call carries on, and this one
@@ -205,10 +230,11 @@ function attach(io) {
         stopRinging(c, to);
         toMembers(c, "call:missed", { callId: c.id, id: to });
         settle(c, "no-answer");
-      }, RING_MS);
-      c.invited.set(to, { by: uid, timer });
-      io.to(userChannel(to)).emit("call:ring", { callId: c.id, from: { id: uid, name }, members: view(c).members });
-      reply({ ok: true, callId: c.id, iceServers: await iceServers() });
+      }, viaPush ? PUSH_RING_MS : RING_MS);
+      c.invited.set(to, { by: uid, timer, name, quiet, pushed: viaPush });
+      if (!quiet) io.to(userChannel(to)).emit("call:ring", { callId: c.id, from: { id: uid, name }, members: view(c).members });
+      if (viaPush) P.sendTo(to, { kind: "call", callId: c.id, name }, { ttl: Math.round(PUSH_RING_MS / 1000) }).catch(() => {});
+      reply({ ok: true, callId: c.id, iceServers: await iceServers(), via: viaPush ? "push" : "app" });
       tellState(c);
     });
 
@@ -247,7 +273,7 @@ function attach(io) {
       if (!c || !c.invited.has(uid)) return reply({ ok: false, why: "gone" });
       const old = calls.get(inCall.get(uid));
       if (old && old !== c) leave(old, uid, "switched");
-      stopRinging(c, uid);
+      stopRinging(c, uid, "answered");
       c.members.set(uid, { sid: socket.id, device, name, gone: null });
       inCall.set(uid, c.id);
       const ice = await iceServers();
@@ -258,7 +284,7 @@ function attach(io) {
     socket.on("call:decline", (msg) => {
       const c = calls.get(msg && msg.callId);
       if (!c || !c.invited.has(uid)) return;
-      stopRinging(c, uid);
+      stopRinging(c, uid, "answered");
       toMembers(c, "call:declined", { callId: c.id, id: uid });
       settle(c, "declined");
     });
@@ -369,7 +395,15 @@ function attach(io) {
     // a device that comes online while my account is in a call hears about it
     // (and can ask, once it's listening)
     if (inCall.has(uid)) tellMine(uid);
-    socket.on("call:mine", () => tellMine(uid));
+    // …and about a call still ringing for me: a phone that has just been
+    // opened from the call's notification wasn't here when it began
+    const ringAgain = () => {
+      for (const c of calls.values()) {
+        const inv = c.invited.get(uid);
+        if (inv && !inv.quiet) io.to(socket.id).emit("call:ring", { callId: c.id, from: { id: inv.by, name: inv.name }, members: view(c).members });
+      }
+    };
+    socket.on("call:mine", () => { tellMine(uid); ringAgain(); });
   });
 }
 
@@ -383,4 +417,4 @@ async function seatedIn(code, uid) {
   return rows.length > 0;
 }
 
-module.exports = { attach, MAX, _calls: calls, _seatedIn: seatedIn };
+module.exports = { attach, MAX, _calls: calls, _seatedIn: seatedIn, _push: push };      // _push: replaceable in tests

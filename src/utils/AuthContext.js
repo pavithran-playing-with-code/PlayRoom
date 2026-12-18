@@ -1,5 +1,6 @@
 // src/utils/AuthContext.js
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { disablePush } from "./push";
 import { api } from "./api";
 
 const AuthContext = createContext(null);
@@ -42,6 +43,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    // this phone stops taking the account's call notifications (asked with the token, before it goes)
+    disablePush(localStorage.getItem("pr_token")).catch(() => {});
     localStorage.removeItem("pr_token");
     localStorage.removeItem("pr_user");
     setToken(null);

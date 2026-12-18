@@ -34,7 +34,8 @@ const CallContext = createContext(null);
 export const CALL_MAX = 4;
 const WHY = {
   "not-friends": "You can only call friends.",
-  offline: "They're offline right now.",
+  offline: "They're not in PlayRoom right now.",
+  "offline-nopush": "They're not in PlayRoom, and haven't turned on call notifications yet.",
   busy: "They're on another call.",
   full: "The call is full (4 people).",
   gone: "That call has ended.",
@@ -217,6 +218,7 @@ export function CallProvider({ children }) {
   // call: { id, phase: "outgoing" | "active", members: [{id, name, away}], invited: [ids], names: {id: name}, startedAt }
   const [call, setCall] = useState(null);
   const [ring, setRing] = useState(null);          // someone calling me: { callId, from: {id, name}, members }
+  const ringingRef = useRef(null);                 // the call that is ringing here now
   const [local, setLocal] = useState(null);        // my camera + mic
   const [peers, setPeers] = useState({});          // id -> { stream, mic, cam, link: "connecting" | "ok" | "lost" }
   const [mic, setMic] = useState(true);
@@ -636,6 +638,7 @@ export function CallProvider({ children }) {
         return;
       }
       ice.current = r.iceServers || ice.current;
+      if (r.via === "push") say(`📲 ${friend.username} isn't in PlayRoom — ringing their phone with a notification.`);
       // the call (new, or the one I'm in), and the name to show while it rings
       const base = callRef.current;
       if (!base) return;
@@ -1233,11 +1236,14 @@ export function CallProvider({ children }) {
   useEffect(() => {
     if (!socket) return undefined;
     const onRing = (r) => {
+      // (told twice about one call — once as it began, once when this phone asked — rings once)
+      if (r && ringingRef.current === r.callId) return;
+      ringingRef.current = r ? r.callId : null;
       setRing(r);
       if (!callRef.current) tones.current.ring();
       else tones.current.blip(true);
     };
-    const onRingStop = ({ callId }) => setRing((r) => { if (r && r.callId === callId) { tones.current.stop(); return null; } return r; });
+    const onRingStop = ({ callId }) => { if (ringingRef.current === callId) ringingRef.current = null; setRing((r) => { if (r && r.callId === callId) { tones.current.stop(); return null; } return r; }); };
     const onState = (st) => apply(st);
     const onEnded = ({ callId, reason }) => { if (callRef.current && callRef.current.id === callId) finish(reason); };
     const onLeft = ({ callId, id, reason }) => {

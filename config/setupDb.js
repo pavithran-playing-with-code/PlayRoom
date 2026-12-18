@@ -220,6 +220,35 @@ const TABLES = {
       KEY idx_ec_user (user_id, purpose, created_at),
       CONSTRAINT fk_ec_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+
+  // A phone that takes notifications (config/push.js): one row a phone, found
+  // again by the hash of its address (the address itself is too long to index).
+  push_subscriptions: `
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+      user_id       INT UNSIGNED NOT NULL,
+      endpoint      VARCHAR(1000) NOT NULL,
+      endpoint_hash CHAR(64)     NOT NULL,
+      p256dh        VARCHAR(200) NOT NULL,
+      auth          VARCHAR(100) NOT NULL,
+      created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY uq_push_endpoint (endpoint_hash),
+      KEY idx_push_user (user_id),
+      CONSTRAINT fk_push_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+
+  // Calls muted: user_id isn't rung by muted_id (0: by anybody) until until_at
+  // (NULL: until they undo it).
+  call_mutes: `
+    CREATE TABLE IF NOT EXISTS call_mutes (
+      user_id      INT UNSIGNED NOT NULL,
+      muted_id     INT UNSIGNED NOT NULL DEFAULT 0,
+      until_at     DATETIME     NULL,
+      created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, muted_id),
+      CONSTRAINT fk_cmute_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 };
 
 // Order to create them in (parents → children).
@@ -227,6 +256,7 @@ const CREATE_ORDER = [
   "users", "game_types", "rooms", "room_players",
   "game_sessions", "leaderboard", "chat_messages",
   "friendships", "room_invites", "email_codes",
+  "push_subscriptions", "call_mutes",
 ];
 
 // ── Seed catalog ──────────────────────────────────────────────────────────────

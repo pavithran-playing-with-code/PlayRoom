@@ -498,6 +498,22 @@ There is no test runner. What works:
   the phone taking the mic does. A game drawn sideways on an upright
   screen (`useDrawnSideways` in LandscapeGate) turns the call with it,
   and `call:media` carries `turn`, so the others turn that camera back.
+- **A call reaches a friend who isn't in the app** — Web Push. A phone
+  turns call notifications on from the Friends page (`CallAlerts.jsx`,
+  `src/utils/push.js`: the phone's own permission, asked from a tap; its
+  subscription goes to `push_subscriptions`). `call:start` to someone
+  offline who has one starts the call and sends a notification
+  (`config/push.js`, the `web-push` package; keys `VAPID_*` in the
+  environment only), ringing `PUSH_RING_MS`; `public/sw.js` shows it (no
+  fetch handler: it keeps no copy of the app). Tapping it opens the app,
+  which asks (`call:mine`) and is told about the call still ringing. Rung
+  out or given up on: "Missed call" replaces it. No keys, or no table: the
+  feature is off and nothing throws. **Muting** (`call_mutes`, the 🔔 by a
+  friend and "Mute all calls"): 8 hours, a week, always — a muted caller
+  rings nobody and sends nothing, and is told only "No answer".
+  `check-calls.js` covers it with a pretend push. Limits that are the
+  browser's: a notification, not a full-screen ringing call; on an iPhone
+  only once PlayRoom is on the Home Screen.
 - **PlayRoom Player** (`/watch`, `pages/Player.jsx`, no login, no call): a
   video from the phone with the call's film machinery — Dolby / DTS decoded
   (`filmSound.js`, started the moment the file is picked; the ~30 MB decoder

@@ -626,6 +626,13 @@ There is no test runner. What works:
   socket (logged out) it looks once when brought to the front (fetches `/`
   fresh), and a lazy chunk failing to load counts too. It waits while in a
   game (`body.in-game`) or a call; "Later" puts it off half an hour.
+- **One front door** (`pages/Login.jsx`; `/register` lands there too): type a
+  username, and `POST /api/auth/check` says whether it has an account — it
+  goes on to "Welcome back, <name>" and the password, or to "Nice to meet
+  you" and making the account, with a clear way back in case the name was
+  only mistyped. There is no choosing between log in and sign up: people,
+  the owner included, kept stopping to work out which they were. Found by
+  email, the check says only that the account exists (not its username).
 - **The Rooms page** runs: Got a code? (one box for either kind of room),
   Movie rooms (make one, then other people's), Game rooms (start one, then
   other people's). Your own room is never listed to you.

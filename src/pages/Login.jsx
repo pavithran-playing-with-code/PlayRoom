@@ -1,9 +1,20 @@
 // src/pages/Login.jsx
-// Logging in — and, if you've forgotten your password, getting back in: your
+// The one front door: logging in AND making an account, on one page, with
+// nothing to choose. (There were two pages, "Log in" and "Join" — people,
+// the owner included, kept stopping to work out which they were.)
+//
+//   who    type your username (or email)            → the server says if it has an account
+//   pass   it has: "Welcome back, <name>" and the password
+//   new    it hasn't: "Nice to meet you" — badge, email, password — and a
+//          clear way back, in case the name was only mistyped
+//
+// /register comes here too (pages/Register.jsx).
+//
+// And, if you've forgotten your password, getting back in: your
 // username or email, a 6-digit code mailed to the account's address, a new
 // password, and you're logged in (routes/auth.js, /forgot/*).
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../utils/api";
 import { useAuth } from "../utils/AuthContext";
 import Detective, { useDetective } from "../components/characters/Detective";
@@ -153,41 +164,88 @@ function Forgot({ startWho, onBack, onDone, det, toast }) {
   );
 }
 
+const AVATARS = ["🎮", "🦊", "🐸", "🐙", "🐱", "🐲", "🐼", "🐾", "🀄", "🃏", "🎯", "🌟"];
+const NAME_RE = /^[a-zA-Z0-9_.-]{3,32}$/;
+
 export default function Login() {
-  const [form, setForm] = useState({ username: "", password: "" });
+  const [step, setStep] = useState("who");            // who | pass | new
+  const [who, setWho] = useState("");                 // what they typed at the door
+  const [known, setKnown] = useState(null);           // { username, avatar } when found by username
+  const [password, setPassword] = useState("");
+  const [fresh, setFresh] = useState({ username: "", email: "", avatar: "🎮" });
   const [loading, setLoading] = useState(false);
   const [forgot, setForgot] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
-  const det = useDetective(false);
+  const det = useDetective(step === "new");
+  const oops = (text, ms = 2000) => { det.stopPeeking(); det.setMood("oops", ms); toast.error(text); };
+  const inside = (data, hello) => {
+    det.stopPeeking();
+    det.setMood("cheer");
+    login(data.user, data.token);
+    toast.success(hello);
+    navigate("/lobby");
+  };
+  const back = () => { det.stopPeeking(); setStep("who"); setPassword(""); setKnown(null); };
 
-  async function handleSubmit(e) {
+  // the door: who are you? — the server says whether that's an account
+  async function next(e) {
     e.preventDefault();
-    // The doorman checks the paperwork before the server does.
-    if (!form.username.trim()) { det.setMood("oops", 1800); toast.error("Give me a username first"); return; }
-    if (!form.password) { det.stopPeeking(); det.setMood("oops", 1800); toast.error("Password, please"); return; }
-
+    const name = who.trim();
+    if (!name) { oops("Type your username first"); return; }
     setLoading(true);
     try {
-      const res = await api.post("/api/auth/login", form);
+      const res = await api.post("/api/auth/check", { who: name });
+      const data = await res.json();
+      if (!data.success) { oops(data.message || "Couldn't check that name."); return; }
+      if (data.exists) {
+        setKnown(data.username ? { username: data.username, avatar: data.avatar } : null);
+        setPassword("");
+        setStep("pass");
+      } else {
+        const isMail = name.includes("@");
+        setFresh((f) => ({ ...f, username: isMail ? "" : name, email: isMail ? name : f.email }));
+        setPassword("");
+        setStep("new");
+      }
+    } catch { oops("Couldn't reach PlayRoom. Check your internet and try again.", 2400); }
+    finally { setLoading(false); }
+  }
+
+  async function logIn(e) {
+    e.preventDefault();
+    if (!password) { oops("Password, please"); return; }
+    setLoading(true);
+    try {
+      const res = await api.post("/api/auth/login", { username: who.trim(), password });
       const data = await res.json();
       if (!data.success) {
-        det.stopPeeking();
-        det.setMood("oops", 2200);
-        toast.error(data.message || "Login failed.");
+        oops(res.status === 401 ? "That password isn't right. Try again, or tap “Forgot password?”" : (data.message || "Couldn't log in."), 2400);
         return;
       }
-      det.stopPeeking();
-      det.setMood("cheer");
-      login(data.user, data.token);
-      toast.success(`Welcome back, ${data.user.username}!`);
-      navigate("/lobby");
-    } catch {
-      det.stopPeeking();
-      det.setMood("oops", 2200);
-      toast.error("Server error — is the backend running on port 4321?");
-    } finally { setLoading(false); }
+      inside(data, `Welcome back, ${data.user.username}!`);
+    } catch { oops("Couldn't reach PlayRoom. Check your internet and try again.", 2400); }
+    finally { setLoading(false); }
+  }
+
+  async function create(e) {
+    e.preventDefault();
+    const username = fresh.username.trim();
+    if (!NAME_RE.test(username)) { oops("A username is 3 to 32 letters or numbers (no spaces)."); return; }
+    if (!fresh.email.trim()) { oops("Your email, please — it's how you get back in if you forget your password."); return; }
+    if (password.length < 6) { oops("A password of at least 6 characters, please."); return; }
+    setLoading(true);
+    try {
+      const res = await api.post("/api/auth/register", { username, email: fresh.email.trim(), password, avatar: fresh.avatar });
+      const data = await res.json();
+      if (!data.success) {
+        oops(res.status === 409 ? "That username or email already has an account. Go back and log in with it." : (data.message || "Couldn't make the account."), 2600);
+        return;
+      }
+      inside(data, `Welcome aboard, ${data.user.username}!`);
+    } catch { oops("Couldn't reach PlayRoom. Check your internet and try again.", 2400); }
+    finally { setLoading(false); }
   }
 
   return (
@@ -202,49 +260,97 @@ export default function Login() {
 
         <div className="pop" style={{ padding: 30 }}>
           {forgot ? (
-            <Forgot startWho={form.username} det={det} toast={toast}
+            <Forgot startWho={who} det={det} toast={toast}
               onBack={() => { det.stopPeeking(); setForgot(false); }}
-              onDone={(data) => {
-                det.stopPeeking();
-                det.setMood("cheer");
-                login(data.user, data.token);
-                toast.success(`Password changed — welcome back, ${data.user.username}!`);
-                navigate("/lobby");
-              }} />
-          ) : (
+              onDone={(data) => inside(data, `Password changed — welcome back, ${data.user.username}!`)} />
+          ) : step === "who" ? (
             <>
-              <h1 style={{ fontSize: "2rem", marginBottom: 6 }}>Welcome back!</h1>
-              <p className="muted" style={{ marginBottom: 24 }}>Your friends have been waiting.</p>
-
-              <form onSubmit={handleSubmit}>
+              <h1 style={{ fontSize: "2rem", marginBottom: 6 }}>Hello! 👋</h1>
+              <p className="muted" style={{ marginBottom: 22 }}>
+                Type your username. <b>New here?</b> Type the name you'd like — we'll set you up.
+              </p>
+              <form onSubmit={next}>
                 <div className="field">
-                  <label htmlFor="lg-user">Username or email</label>
-                  <input id="lg-user" type="text" placeholder="your username" autoComplete="username"
-                    value={form.username}
-                    onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
-                    {...det.nameProps} />
+                  <label htmlFor="lg-user">Your username</label>
+                  <input id="lg-user" type="text" placeholder="for example: alex_07" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    value={who} onChange={(e) => setWho(e.target.value)} autoFocus {...det.nameProps} />
+                  <small className="muted" style={{ display: "block", marginTop: 6, fontSize: ".8rem" }}>Have an account already? Your email works here too.</small>
                 </div>
-
+                <button type="submit" className="press p-coral lg full" style={{ marginTop: 6 }} disabled={loading}>
+                  {loading ? "Looking you up…" : "Next →"}
+                </button>
+              </form>
+            </>
+          ) : step === "pass" ? (
+            <>
+              <div className="lg-hello">
+                {known && <span className="lg-face" aria-hidden="true">{known.avatar || "🎮"}</span>}
+                <span>
+                  <small>Welcome back</small>
+                  <b>{known ? known.username : who.trim()}</b>
+                </span>
+              </div>
+              <p className="muted" style={{ marginBottom: 18 }}>You have an account. Type your password to come in.</p>
+              <form onSubmit={logIn}>
+                {/* (kept for password managers: the name this password belongs to) */}
+                <input type="text" name="username" autoComplete="username" value={who.trim()} readOnly hidden />
                 <div className="field">
                   <label htmlFor="lg-pass">Password</label>
-                  <PasswordInput id="lg-pass" placeholder="••••••••" autoComplete="current-password"
-                    value={form.password}
-                    onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                    {...det.secretProps} />
+                  <PasswordInput id="lg-pass" placeholder="••••••••" autoComplete="current-password" autoFocus
+                    value={password} onChange={(e) => setPassword(e.target.value)} {...det.secretProps} />
                   <button type="button" className="lg-forgot" onClick={() => { det.stopPeeking(); setForgot(true); }}>
                     Forgot password?
                   </button>
                 </div>
-
                 <button type="submit" className="press p-coral lg full" style={{ marginTop: 6 }} disabled={loading}>
                   {loading ? "Checking your papers…" : "🚪 Let me in"}
                 </button>
               </form>
-
-              <div className="row" style={{ justifyContent: "center", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
-                <span className="muted" style={{ fontSize: ".95rem" }}>First time here?</span>
-                <Link to="/register" className="press p-white sm">Make an account</Link>
+              <button type="button" className="lg-linkbtn" onClick={back}>Not you? Use another name</button>
+            </>
+          ) : (
+            <>
+              <h1 style={{ fontSize: "2rem", marginBottom: 6 }}>Nice to meet you! 🎉</h1>
+              <p className="muted" style={{ marginBottom: 10 }}>
+                There's no account called <b>{who.trim()}</b> yet, so let's make yours. It takes about twenty seconds.
+              </p>
+              <div className="lg-note">
+                Already have an account? The name may be spelled differently.
+                <button type="button" onClick={back}>← Go back and try again</button>
               </div>
+              <form onSubmit={create}>
+                <div className="field">
+                  <label htmlFor="rg-user">Your username</label>
+                  <input id="rg-user" type="text" placeholder="pick something fun" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                    maxLength={32} value={fresh.username} autoFocus={!fresh.username}
+                    onChange={(e) => setFresh((f) => ({ ...f, username: e.target.value }))} {...det.nameProps} />
+                </div>
+                <div className="field">
+                  <label>Pick your badge</label>
+                  <div className="avpick">
+                    {AVATARS.map((av) => (
+                      <button type="button" key={av} aria-pressed={fresh.avatar === av}
+                        onClick={() => { setFresh((f) => ({ ...f, avatar: av })); det.setMood("watch", 1200); }}>
+                        {av}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="rg-mail">Email</label>
+                  <input id="rg-mail" type="email" placeholder="your@email.com" autoComplete="email"
+                    value={fresh.email} onChange={(e) => setFresh((f) => ({ ...f, email: e.target.value }))} {...det.nameProps} />
+                  <small className="muted" style={{ display: "block", marginTop: 6, fontSize: ".8rem" }}>Only used to get you back in if you forget your password.</small>
+                </div>
+                <div className="field">
+                  <label htmlFor="rg-pass">Choose a password</label>
+                  <PasswordInput id="rg-pass" placeholder="at least 6 characters" autoComplete="new-password"
+                    value={password} onChange={(e) => setPassword(e.target.value)} {...det.secretProps} />
+                </div>
+                <button type="submit" className="press p-mint lg full" style={{ marginTop: 6 }} disabled={loading}>
+                  {loading ? "Filing your paperwork…" : "🎉 Create my account"}
+                </button>
+              </form>
             </>
           )}
         </div>

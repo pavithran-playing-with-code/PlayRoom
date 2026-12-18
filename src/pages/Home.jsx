@@ -56,8 +56,8 @@ export default function Home() {
                 </>
               ) : (
                 <>
-                  <Link to="/register" className="press p-white lg">🎮 Play free</Link>
-                  <Link to="/login" className="press p-grape lg">Log in</Link>
+                  {/* one door for new and returning players: it asks your name and works out which you are */}
+                  <Link to="/login" className="press p-white lg">🎮 Start playing</Link>
                   <Link to="/watch" className="press p-sun lg">🎬 Video player</Link>
                 </>
               )}
@@ -73,7 +73,7 @@ export default function Home() {
           </div>
           <div className="tiles">
             {GAMES.map((g) => (
-              <Link key={g.slug} to={isLoggedIn ? `/lobby?game=${g.slug}` : "/register"} className="tile">
+              <Link key={g.slug} to={isLoggedIn ? `/lobby?game=${g.slug}` : "/login"} className="tile">
                 <PeekBuddy colour={g.col} size={60} />
                 <span className="top" style={{ background: g.col }}>
                   <span className="ghost"><GameIcon icon={g.icon} slug={g.slug} /></span>

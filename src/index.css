@@ -387,6 +387,14 @@ html[data-theme="dark"] .opt.on{background:color-mix(in srgb, var(--grape) 26%, 
 .lg-forgot{display:block;margin:8px 0 0 auto;padding:2px 0;border:0;background:none;color:var(--ink-soft);
   font-weight:800;font-size:.88rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lg-forgot:hover{color:var(--ink)}
+/* the one front door: who it found, and the way back if it found nobody */
+.lg-hello{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lg-hello small{display:block;font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.lg-hello b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:1.7rem;line-height:1.1;overflow-wrap:anywhere}
+.lg-face{flex:none;width:60px;height:60px;display:grid;place-items:center;font-size:2rem;line-height:1;border:3px solid var(--ink);border-radius:20px;
+  background:var(--sun);box-shadow:0 4px 0 var(--ink)}
+.lg-note{margin:0 0 18px;padding:10px 12px;border:2px dashed var(--ink);border-radius:14px;font-size:.85rem;font-weight:700;line-height:1.35}
+.lg-note button{display:block;margin-top:4px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .lg-linkbtn{display:block;margin:12px auto 0;border:0;background:none;color:var(--ink-soft);font-weight:700;font-size:.85rem;text-decoration:underline;cursor:pointer}
 .lg-steps{display:flex;gap:6px;margin-bottom:16px}
 .lg-steps i{flex:1;height:8px;border:2px solid var(--ink);border-radius:999px;background:var(--paper2)}

@@ -63,6 +63,26 @@ router.post("/register", async (req, res, next) => {
   }
 });
 
+// POST /api/auth/check  { who }  →  { exists, username?, avatar? }
+// The one front door (src/pages/Login.jsx) asks this first, so nobody has to
+// decide between "log in" and "sign up": a name that has an account goes on
+// to its password, one that hasn't goes on to making it.
+// Found by username: the name and badge come back, to greet them by. Found by
+// email: only that it exists — an address doesn't get to learn its username.
+router.post("/check", async (req, res, next) => {
+  try {
+    const who = typeof req.body.who === "string" ? req.body.who.trim() : "";
+    if (!who || who.length > 120) return res.status(400).json({ success: false, message: "Type your username first." });
+    const [rows] = await db.execute(
+      "SELECT username, email, avatar FROM users WHERE (username = ? OR email = ?) AND is_active = 1 LIMIT 1",
+      [who, who.toLowerCase()]
+    );
+    if (!rows.length) return res.json({ success: true, exists: false });
+    const byName = rows[0].username.toLowerCase() === who.toLowerCase();
+    return res.json({ success: true, exists: true, ...(byName ? { username: rows[0].username, avatar: rows[0].avatar } : {}) });
+  } catch (err) { next(err); }
+});
+
 // POST /api/auth/login
 router.post("/login", async (req, res, next) => {
   try {

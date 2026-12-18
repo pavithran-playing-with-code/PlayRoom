@@ -104,8 +104,8 @@ export default function Navbar() {
             <button className="themebtn" onClick={toggleTheme} aria-label={theme === "dark" ? "Light theme" : "Dark theme"}>
               {theme === "dark" ? "☀️" : "🌙"}
             </button>
-            {navLink("/login", "Log in")}
-            <Link to="/register" className="press p-coral sm">Join free</Link>
+            {/* one door: it asks your name and works out whether you're new */}
+            <Link to="/login" className="press p-coral sm">Log in / Join</Link>
           </div>
         )}
       </div>

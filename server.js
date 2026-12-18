@@ -130,6 +130,8 @@ const limiter = (max, windowMinutes, message, skip) => rateLimit({
 // Credential endpoints: tight, and IP-keyed by nature (nobody's authenticated yet).
 app.use("/api/auth/login",    limiter(20,  15, "Too many login attempts — try again in a few minutes."));
 app.use("/api/auth/register", limiter(10,  60, "Too many accounts created — try again later."));
+// the front door asking "is there an account by this name?": generous for people, not for a list of names
+app.use("/api/auth/check",    limiter(60,  15, "Too many tries — wait a few minutes and try again."));
 // (covers /change-password/verify too: a change is two calls, verify then update)
 app.use("/api/auth/change-password", limiter(30, 15, "Too many password attempts - try again in a few minutes."));
 app.use("/api/auth/email-code",      limiter(10, 60, "Too many codes asked for - try again later."));
@@ -148,7 +150,7 @@ app.use("/api/rooms",         limiter(2000, 15, "Too many requests — please sl
 // poll every 2.5s plus score sync clears 600 in well under fifteen minutes, and
 // the next "create room" came back 429 even though the room limiter was barely
 // touched. Anything with a limiter of its own is not counted again here.
-const HAS_OWN_LIMIT = ["/api/rooms", "/api/auth/login", "/api/auth/register", "/api/auth/change-password",
+const HAS_OWN_LIMIT = ["/api/rooms", "/api/auth/login", "/api/auth/register", "/api/auth/check", "/api/auth/change-password",
   "/api/auth/email-code", "/api/auth/delete-account", "/api/auth/forgot"];
 app.use("/api/",              limiter(600,  15, "Too many requests — please try again later.",
   (req) => HAS_OWN_LIMIT.some((p) => req.originalUrl === p || req.originalUrl.startsWith(p + "/") || req.originalUrl.startsWith(p + "?"))));
